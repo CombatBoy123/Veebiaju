@@ -115,28 +115,20 @@ const { system } = site;
   }
 
   .cycle__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-lg) var(--space-2xl);
+    display: grid;
+    gap: var(--space-lg);
   }
 
-  .cycle__intro {
-    flex: 1 1 var(--col-min);
-  }
-
+  /* Telefonis kastid üksteise all, kõik ühelaiused, nool osutab alla. */
   .cycle__flow {
-    display: flex;
-    flex: 999 1 var(--card-min-wide);
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: var(--space-sm);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
     padding: 0;
     list-style: none;
   }
 
   .cycle__step {
-    flex: 1 1 var(--col-min);
     padding: var(--space-md);
     border: var(--border-w) solid var(--border);
     border-radius: var(--radius-sm);
@@ -149,6 +141,29 @@ const { system } = site;
   .cycle__arrow {
     display: flex;
     align-items: center;
+    justify-content: center;
     color: var(--body);
+    transform: rotate(90deg);
+  }
+
+  /* Laiemal ekraanil kolm võrdset kasti ühes reas, nooled vahel. */
+  @media (min-width: 40rem) {
+    .cycle__flow {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: stretch;
+      gap: var(--space-sm);
+    }
+
+    .cycle__arrow {
+      transform: none;
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .cycle__inner {
+      grid-template-columns: minmax(0, var(--col-min)) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2xl);
+    }
   }
 </style>

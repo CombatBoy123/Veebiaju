@@ -12,17 +12,21 @@ const { faq, company } = site;
     <div class="faq__intro">
       <SectionEyebrow>{faq.intro.eyebrow}</SectionEyebrow>
       <h2 id="kkk-title">{faq.intro.title}</h2>
-      <p class="faq__contact">
-        {faq.contactLead}{' '}
-        {
-          company.contacts.map((contact, index) => (
-            <>
-              {index > 0 && ` ${faq.contactJoiner} `}
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>
-            </>
-          ))
-        }
-      </p>
+      <div class="faq__contact">
+        <p>{faq.contactLead}</p>
+        <ul class="faq__emails">
+          {
+            company.contacts.map((contact) => (
+              <li>
+                <a class="faq__email" href={`mailto:${contact.email}`}>
+                  <Icon name="mail" />
+                  {contact.email}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
     <div class="faq__list">
       {
@@ -51,13 +55,35 @@ const { faq, company } = site;
   }
 
   .faq__intro {
-    flex: 1 1 var(--card-min);
+    flex: 1 1 var(--faq-intro-min);
   }
 
   .faq__contact {
-    margin-top: var(--space-md);
+    margin-top: var(--space-lg);
     font-size: var(--type-body-size);
+  }
+
+  .faq__emails {
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .faq__email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--tap-min);
+    color: var(--violet);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
     overflow-wrap: anywhere;
+  }
+
+  .faq__email:hover {
+    color: var(--violet-strong);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
   }
 
   .faq__list {

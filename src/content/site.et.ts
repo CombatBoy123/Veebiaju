@@ -42,7 +42,17 @@ export interface Company {
 }
 
 /** Ikoonid, mida komponent Icon.astro oskab joonistada. */
-export type IconName = 'arrow-right' | 'check' | 'x' | 'plus' | 'chevron-down' | 'play' | 'gauge' | 'layout' | 'cart';
+export type IconName =
+  | 'arrow-right'
+  | 'check'
+  | 'x'
+  | 'plus'
+  | 'chevron-down'
+  | 'play'
+  | 'gauge'
+  | 'layout'
+  | 'cart'
+  | 'mail';
 
 /** Kontrollnimekirja rida: lihttekst või rasvase algusega tekst. */
 export type CheckItem = string | { strong: string; text: string };
@@ -186,7 +196,7 @@ export interface SiteContent {
   pricing: { intro: SectionIntro; packages: PricePackage[]; retainer: PricePackage };
   founders: { intro: SectionIntro; people: Founder[] };
   results: { intro: SectionIntro; cases: ResultCase[] };
-  faq: { intro: SectionIntro; contactLead: string; contactJoiner: string; items: FaqItem[] };
+  faq: { intro: SectionIntro; contactLead: string; items: FaqItem[] };
   leadForm: { intro: SectionIntro; points: string[]; call: { lead: string; cta: Cta }; form: LeadFormContent };
   footer: {
     tagline: string;
@@ -346,7 +356,7 @@ export const site: SiteContent = {
           label: 'Hind',
           agency: { text: formatPriceRange(agencyPrice) },
           freelancer: { text: 'Odav' },
-          us: { text: `${formatPriceRange(prices.cro)} + km` },
+          us: { text: `${formatPriceRange(prices.cro)} + km` },
         },
         {
           label: 'Müügipsühholoogia ja tekstid',
@@ -595,7 +605,6 @@ export const site: SiteContent = {
       title: 'Korduma kippuvad küsimused',
     },
     contactLead: 'Ei leidnud vastust? Kirjutage meile:',
-    contactJoiner: 'või',
     items: [
       {
         id: 'garantii',

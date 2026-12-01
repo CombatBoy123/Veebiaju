@@ -112,7 +112,8 @@
   --card-min-wide: 20rem;
   --form-min: 26rem;
   --faq-min: 35rem;
-  --table-min: 42.5rem;    /* võrdlustabeli miinimumlaius — kitsamal ekraanil tabel kerib */
+  --faq-intro-min: 24rem;  /* KKK pealkirja veerg: „Korduma kippuvad küsimused“ mahub kahele reale */
+  --table-min: 40rem;      /* võrdlustabeli miinimumlaius; alla 56,25rem kuvatakse tabeli asemel kaardid */
   --photo-size: 7.5rem;    /* asutaja foto 120px */
   --avatar-size: 2.5rem;   /* usaldusrea foto 40px */
   --avatar-ring: 2px;
