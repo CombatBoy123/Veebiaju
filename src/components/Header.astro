@@ -1,0 +1,117 @@
+---
+/**
+ * Päis (DESIGN.md-s puudub — tehtud lõuendi lahenduse järgi): logo, põhimenüü (laiemal kui 56,25rem)
+ * ja neutraalne kontuurnupp „Telli audit“, et oranž jääks vaate peamisele CTA-le.
+ */
+import { Image } from 'astro:assets';
+import logo from '../assets/veebiaju-logo.svg';
+import { site } from '../content/site.et';
+
+const { header, ui } = site;
+---
+
+<header class="site-header" data-section="header">
+  <div class="container site-header__inner">
+    <a class="site-header__home" href="/" aria-label={ui.homeLabel}>
+      <Image src={logo} alt={ui.logoAlt} height={38} loading="eager" />
+    </a>
+    <nav class="site-header__nav" aria-label={header.navLabel}>
+      <ul class="site-header__list">
+        {
+          header.nav.map((link) => (
+            <li>
+              <a class="site-header__link" href={link.href}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="site-header__cta" href={header.cta.href} data-cta-id={header.cta.id}>{header.cta.label}</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    border-bottom: var(--border-w) solid var(--border);
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--header-height);
+  }
+
+  .site-header__home {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+  }
+
+  .site-header__home :global(img) {
+    width: auto;
+    height: var(--logo-height);
+  }
+
+  .site-header__nav {
+    display: none;
+  }
+
+  .site-header__list {
+    display: flex;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding-inline: var(--space-sm);
+    border-radius: var(--radius-pill);
+    color: var(--body);
+    font-size: var(--type-body-size);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .site-header__link:hover {
+    color: var(--ink);
+  }
+
+  .site-header__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap-min);
+    padding-inline: var(--space-lg);
+    border: var(--border-w-strong) solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--ink);
+    font-size: var(--type-body-size);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-header__cta:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  @media (min-width: 56.25rem) {
+    .site-header__nav {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+# Sõltuvused ja build
+node_modules/
+dist/
+.astro/
+
+# Keskkonnamuutujad (päris väärtused ei lähe git'i)
+.env
+.env.*
+!.env.example
+
+# Logid ja süsteemifailid
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Sisemised dokumendid — ei tohi jõuda avalikku repo'sse
+äriplaan.md
+claude-code-prompt.md
+
+# Eraldi tööriist, mitte selle saidi osa
+my-clone/

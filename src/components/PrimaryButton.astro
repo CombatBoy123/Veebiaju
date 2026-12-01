@@ -1,0 +1,60 @@
+---
+/** DESIGN.md → Primary button: oranž pill, valge tekst, pehme oranž vari. Ainus oranž tegevus vaates. */
+interface Props {
+  ctaId: string;
+  href?: string;
+  type?: 'button' | 'submit';
+  block?: boolean;
+}
+
+const { ctaId, href, type = 'button', block = false } = Astro.props;
+const classes = ['btn-primary', { 'btn-primary--block': block }];
+---
+
+{
+  href ? (
+    <a class:list={classes} href={href} data-cta-id={ctaId}>
+      <slot />
+    </a>
+  ) : (
+    <button class:list={classes} type={type} data-cta-id={ctaId}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--button-height);
+    padding: var(--space-button-y) var(--space-button-x);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    box-shadow: var(--shadow-cta);
+    color: var(--on-primary);
+    font-family: var(--font-body);
+    font-size: var(--type-body-lg-size);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      box-shadow var(--duration-fast) var(--ease);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    box-shadow: var(--shadow-cta-hover);
+    color: var(--on-primary);
+  }
+
+  .btn-primary--block {
+    display: flex;
+    width: 100%;
+  }
+</style>

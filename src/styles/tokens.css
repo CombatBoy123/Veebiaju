@@ -1,0 +1,124 @@
+/*
+ * Disainitokenid — ainus allikas: DESIGN.md (Warm Grid).
+ * Värvi-, kirja-, raadiuse- ja varjutokenite nimed on DESIGN.md jaotisest 6.
+ * Skaalad (--space-*, --type-*, --leading-*, --tracking-*) on tuletatud DESIGN.md jaotiste 3–5 väärtustest.
+ * Komponendid kasutavad ainult neid muutujaid: käsitsi värve, kirjasuurusi, vahesid ega raadiusi ei kirjutata.
+ */
+:root {
+  /* 1. Värvid — taust ja jooned */
+  --bg: #FBF8F6;
+  --grid-line: rgba(26, 20, 16, 0.055);
+  --card: #FFFFFF;
+  --border: #EFE2D7;
+
+  /* Tekst */
+  --ink: #1A1410;
+  --body: #4A443F;
+  --muted: #8A7D74; /* Ainult ikoonid, äärised ja ≥ 24px tekst: väikese teksti kontrast jääb alla 4,5:1. */
+
+  /* Põhivärv — oranž */
+  --primary: #EE6A1A; /* Teadlik erand: valge tekst sellel on ~3,1:1 (vt CLAUDE.md). */
+  --primary-dark: #C2510F;
+  --primary-bright: #FF7D2E;
+  --primary-tint: #FDEEE4;
+  --gold: #E0A13A;
+  --on-primary: #FFFFFF;
+
+  /* Lisavärvid — violett ja roheline */
+  --violet: #5B4CE0;
+  --violet-strong: #3F32B8;
+  --violet-tint: #EFEDFE;
+  --success: #14965F;
+  --success-ink: #0E6B44;
+  --success-tint: #E3F8EF;
+
+  /* 2. Taustaruudustik */
+  --grid-size: 46px;
+
+  /* 3. Kirjad */
+  --font-head: "Sora", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif; /* Valikuline; praegu kasutamata, fonti ei laadita. */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Kirjasuurused: DESIGN.md desktop-skaala, väikseim väärtus 360px laiuse jaoks. */
+  --type-hero-size: clamp(1.875rem, 1.179rem + 3.095vw, 3.5rem);   /* 30 → 56px */
+  --type-h2-size: clamp(1.625rem, 1.357rem + 1.19vw, 2.25rem);     /* 26 → 36px */
+  --type-h3-size: 1.25rem;                                         /* 20px */
+  --type-stat-size: clamp(4rem, 2.929rem + 4.762vw, 6.5rem);       /* 64 → 104px, garantii „+20%“ */
+  --type-price-size: 2rem;                                         /* 32px */
+  --type-lead-size: clamp(1rem, 0.919rem + 0.357vw, 1.1875rem);    /* 16 → 19px */
+  --type-body-lg-size: 1.0625rem;                                  /* 17px */
+  --type-body-size: 1rem;                                          /* 16px */
+  --type-small-size: 0.875rem;                                     /* 14px */
+  --type-label-size: 0.75rem;                                      /* 12px: eyebrow, kasupillid */
+  --type-badge-size: 0.6875rem;                                    /* 11px */
+
+  --leading-tight: 1.12;
+  --leading-heading: 1.2;
+  --leading-snug: 1.4;
+  --leading-body: 1.6;
+
+  --tracking-tight: -0.02em;
+  --tracking-heading: -0.015em;
+  --tracking-label: 0.1em;
+  --tracking-badge: 0.06em;
+
+  /* 4. Vahed */
+  --space-3xs: 0.25rem;  /* 4px */
+  --space-2xs: 0.375rem; /* 6px */
+  --space-xs: 0.5rem;    /* 8px */
+  --space-sm: 0.75rem;   /* 12px */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.25rem;   /* 20px */
+  --space-xl: 1.5rem;    /* 24px */
+  --space-2xl: 2rem;     /* 32px */
+  --space-3xl: 2.75rem;  /* 44px */
+  --space-4xl: 3.5rem;   /* 56px */
+  --space-section: clamp(5rem, 3.929rem + 4.762vw, 7.5rem);   /* 80 → 120px, DESIGN.md sektsioonide vahe */
+  --space-gutter: clamp(1.25rem, 0.714rem + 2.381vw, 2.5rem); /* 20 → 40px lehe külgvahe */
+  --space-button-y: 0.875rem; /* 14px — DESIGN.md Primary button */
+  --space-button-x: 2rem;     /* 32px */
+  --space-card: 1.5rem;       /* 24px — DESIGN.md Service cards 20–24px */
+
+  /* Kuju ja sügavus */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --border-w: 1px;
+  --border-w-strong: 1.5px;
+  --shadow: 0 10px 40px -12px rgba(26, 20, 16, 0.16);
+  --shadow-lg: 0 24px 70px -22px rgba(26, 20, 16, 0.16);
+  --shadow-cta: 0 10px 30px -10px rgba(238, 106, 26, 0.55);
+  --shadow-cta-hover: 0 12px 32px -10px rgba(255, 125, 46, 0.6);
+
+  /* Paigutus */
+  --content-max: 70rem;   /* 1120px */
+  --hero-max: 55rem;      /* 880px */
+  --heading-max: 47.5rem; /* 760px */
+  --measure: 42.5rem;     /* 680px */
+  --col-min: 12rem;       /* jaluse veeru miinimumlaius */
+  --header-height: 4rem;
+  --logo-height: 38px;
+  --logo-height-sm: 32px;
+
+  /* Interaktsioon ja ligipääsetavus */
+  --tap-min: 2.75rem;       /* 44px puuteala */
+  --button-height: 3.25rem; /* 52px */
+  --input-height: 3rem;     /* 48px */
+  --icon-sm: 1rem;
+  --icon-md: 1.125rem;
+  --focus-w: 2px;
+  --focus-offset: 3px;
+  --underline-offset: 0.2em;
+  --duration-fast: 150ms;
+  --ease: ease;
+
+  --z-header: 20;
+  --z-skip: 50;
+}

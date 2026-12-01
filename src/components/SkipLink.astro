@@ -1,0 +1,28 @@
+---
+/** „Liigu sisu juurde“: nähtav ainult klaviatuuriga fookuses. */
+import { site } from '../content/site.et';
+---
+
+<a class="skip-link" href="#sisu">{site.ui.skipLink}</a>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    z-index: var(--z-skip);
+    padding: var(--space-sm) var(--space-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+</style>

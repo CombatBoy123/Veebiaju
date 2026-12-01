@@ -1,0 +1,44 @@
+---
+/** Joonikoonid (24 × 24, currentColor). Alati dekoratiivsed — tähendus on kõrvalolevas tekstis. */
+const paths = {
+  'arrow-right': 'M5 12h14M13 6l6 6-6 6',
+} as const;
+
+interface Props {
+  name: keyof typeof paths;
+  size?: 'sm' | 'md';
+}
+
+const { name, size = 'sm' } = Astro.props;
+---
+
+<svg
+  class:list={['icon', `icon--${size}`]}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={paths[name]}></path>
+</svg>
+
+<style>
+  .icon {
+    display: inline-block;
+    flex: none;
+  }
+
+  .icon--sm {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .icon--md {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+</style>

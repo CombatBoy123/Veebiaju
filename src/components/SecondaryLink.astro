@@ -1,0 +1,35 @@
+---
+/** DESIGN.md → Secondary link/button: täiteta, violetne tekst, valikuline nool. */
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  ctaId?: string;
+  arrow?: boolean;
+}
+
+const { href, ctaId, arrow = true } = Astro.props;
+---
+
+<a class="link-secondary" href={href} data-cta-id={ctaId}>
+  <slot />
+  {arrow && <Icon name="arrow-right" />}
+</a>
+
+<style>
+  .link-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--tap-min);
+    color: var(--violet);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .link-secondary:hover {
+    color: var(--violet-strong);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+</style>

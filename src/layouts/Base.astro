@@ -1,0 +1,57 @@
+---
+/**
+ * Põhipaigutus: <head> (SEO põhi, fondid, favicon), „Liigu sisu juurde“, päis, <main> ja jalus.
+ * Open Graph, JSON-LD ja Consent Mode lisanduvad etapis 3.
+ */
+import '@fontsource/sora/latin-600.css';
+import '@fontsource/sora/latin-ext-600.css';
+import '@fontsource/sora/latin-700.css';
+import '@fontsource/sora/latin-ext-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-ext-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-ext-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-ext-600.css';
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/geist-mono/latin-ext-500.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+// Eellaaditakse ainult hero pealkirja fondifail (Sora 700, latin — sisaldab ka õ ja ä).
+import heroFont from '@fontsource/sora/files/sora-latin-700-normal.woff2?url';
+import SkipLink from '../components/SkipLink.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../content/site.et';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={heroFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <SkipLink />
+    <Header />
+    <main id="sisu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

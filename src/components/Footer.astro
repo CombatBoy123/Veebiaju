@@ -1,0 +1,169 @@
+---
+/**
+ * Jalus (DESIGN.md-s puudub — tehtud lõuendi lahenduse järgi, heledana).
+ * Logo, tutvustus, menüü, privaatsus + „Küpsiste seaded“ ja ettevõtte andmed.
+ * Täitmata TODO(asutaja) väärtus kuvatakse tekstina, mitte lingina.
+ */
+import { Image } from 'astro:assets';
+import logo from '../assets/veebiaju-logo.svg';
+import { site, isTodo } from '../content/site.et';
+
+const { footer, company, ui } = site;
+const year = new Date().getFullYear();
+
+const contacts: { value: string; href?: string }[] = [
+  { value: company.businessName },
+  { value: company.registryCode },
+  { value: company.address },
+  { value: company.email, href: `mailto:${company.email}` },
+  { value: company.phone, href: `tel:${company.phone.replace(/\s+/g, '')}` },
+];
+---
+
+<footer class="site-footer" data-section="footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <!-- Sama kõrgus kui päises, et brauser laadiks ühe logofaili; kuvamiskõrgus tuleb CSS-ist. -->
+      <Image src={logo} alt={ui.logoAlt} height={38} />
+      <p class="site-footer__tagline">{footer.tagline}</p>
+    </div>
+
+    <nav class="site-footer__col" aria-labelledby="jalus-leht">
+      <p class="site-footer__heading" id="jalus-leht">{footer.navHeading}</p>
+      <ul class="site-footer__list">
+        {
+          footer.nav.map((link) => (
+            <li>
+              <a class="site-footer__link" href={link.href}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-footer__col">
+      <p class="site-footer__heading">{footer.dataHeading}</p>
+      <ul class="site-footer__list">
+        <li><a class="site-footer__link" href={footer.privacy.href}>{footer.privacy.label}</a></li>
+        <li>
+          <button class="site-footer__link site-footer__button" type="button" data-cc="show-preferencesModal">
+            {footer.cookieSettings}
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <p class="site-footer__heading">{footer.contactHeading}</p>
+      <ul class="site-footer__list site-footer__list--contact">
+        {
+          contacts.map(({ value, href }) => (
+            <li>
+              {href && !isTodo(value) ? (
+                <a class="site-footer__link" href={href}>
+                  {value}
+                </a>
+              ) : (
+                <span class:list={['site-footer__text', { 'site-footer__todo': isTodo(value) }]}>{value}</span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>{footer.copyright(year)}</p>
+    <p>{footer.vatNote}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border-w) solid var(--border);
+    background: var(--card);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--col-min), 1fr));
+    gap: var(--space-2xl) var(--space-3xl);
+    padding-block: var(--space-3xl) var(--space-2xl);
+  }
+
+  .site-footer__brand :global(img) {
+    width: auto;
+    height: var(--logo-height-sm);
+  }
+
+  .site-footer__tagline {
+    margin-top: var(--space-md);
+    font-size: var(--type-body-size);
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-xs);
+    color: var(--violet);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .site-footer__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__list--contact {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .site-footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    color: var(--body);
+    font-size: var(--type-body-size);
+    text-decoration: none;
+  }
+
+  .site-footer__link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .site-footer__button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .site-footer__text {
+    font-size: var(--type-body-size);
+  }
+
+  .site-footer__todo {
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-xl);
+    padding-block: var(--space-lg) var(--space-2xl);
+    border-top: var(--border-w) solid var(--border);
+    font-size: var(--type-small-size);
+  }
+</style>
