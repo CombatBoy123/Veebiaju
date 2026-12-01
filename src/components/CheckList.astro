@@ -1,0 +1,82 @@
+---
+/** Kontrollnimekiri: roheline linnuke (DESIGN.md → checkmarks) või neutraalne rist „ei sobi“ loendis. */
+import Icon from './Icon.astro';
+import type { CheckItem } from '../content/site.et';
+
+interface Props {
+  items: CheckItem[];
+  variant?: 'yes' | 'no';
+  size?: 'sm' | 'md';
+  /** Lühikesed read kahes veerus, kui ruumi on. */
+  columns?: boolean;
+}
+
+const { items, variant = 'yes', size = 'sm', columns = false } = Astro.props;
+---
+
+<ul class:list={['checklist', `checklist--${size}`, { 'checklist--columns': columns }]}>
+  {
+    items.map((item) => (
+      <li class="checklist__item">
+        <span class:list={['checklist__icon', `checklist__icon--${variant}`]}>
+          <Icon name={variant === 'yes' ? 'check' : 'x'} size={size === 'md' ? 'md' : 'sm'} strokeWidth={2.5} />
+        </span>
+        {typeof item === 'string' ? (
+          <span>{item}</span>
+        ) : (
+          <span>
+            <strong class="checklist__strong">{item.strong}</strong> {item.text}
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .checklist {
+    display: grid;
+    padding: 0;
+    font-size: var(--type-body-size);
+    list-style: none;
+  }
+
+  .checklist--sm {
+    gap: var(--space-xs);
+    line-height: var(--leading-snug);
+  }
+
+  .checklist--md {
+    gap: var(--space-md);
+    line-height: var(--leading-body);
+  }
+
+  .checklist--columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min)), 1fr));
+    column-gap: var(--space-lg);
+  }
+
+  .checklist__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .checklist__icon {
+    display: inline-flex;
+    flex: none;
+    margin-top: var(--space-3xs);
+  }
+
+  .checklist__icon--yes {
+    color: var(--success);
+  }
+
+  .checklist__icon--no {
+    color: var(--muted);
+  }
+
+  .checklist__strong {
+    color: var(--ink);
+  }
+</style>

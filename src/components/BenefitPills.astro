@@ -1,0 +1,46 @@
+---
+/** DESIGN.md → Benefit pills: roheline toon, tume roheline tekst, linnuke ees, pill-kuju. */
+import Icon from './Icon.astro';
+
+interface Props {
+  items: string[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<ul class="pills" aria-label={label}>
+  {
+    items.map((item) => (
+      <li class="pill">
+        <Icon name="check" size="xs" strokeWidth={3} />
+        {item}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: var(--success-tint);
+    color: var(--success-ink);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+  }
+</style>

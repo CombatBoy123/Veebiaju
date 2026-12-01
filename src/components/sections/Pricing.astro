@@ -1,0 +1,131 @@
+---
+/** Hinnad (#hinnad): 3 paketti + püsileping. Hinnad tulevad site.et.ts-ist (sama allikas mis JSON-LD). */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import CheckList from '../CheckList.astro';
+import PrimaryButton from '../PrimaryButton.astro';
+import SecondaryLink from '../SecondaryLink.astro';
+import { site, formatPriceRange } from '../../content/site.et';
+
+const { pricing } = site;
+const { retainer } = pricing;
+---
+
+<section id="hinnad" class="section" data-section="hinnad" aria-labelledby="hinnad-title">
+  <div class="container">
+    <SectionEyebrow>{pricing.intro.eyebrow}</SectionEyebrow>
+    <h2 id="hinnad-title">{pricing.intro.title}</h2>
+    <p class="section-lead">{pricing.intro.lead}</p>
+    <div class="section-body card-grid">
+      {
+        pricing.packages.map((pkg) => (
+          <ServiceCard featured={pkg.featured} elevated={!pkg.featured} badge={pkg.featured ? pkg.label : undefined}>
+            <div class="pkg">
+              {!pkg.featured && <SectionEyebrow>{pkg.label}</SectionEyebrow>}
+              <h3>{pkg.title}</h3>
+              <p class="pkg__price">
+                {formatPriceRange(pkg.price)} <span class="pkg__unit">{pkg.unit}</span>
+              </p>
+              {pkg.note && <p class="pkg__note">{pkg.note}</p>}
+              <div class="pkg__points">
+                <CheckList items={pkg.points} />
+              </div>
+              <div class="pkg__cta">
+                {pkg.primary ? (
+                  <PrimaryButton href={pkg.cta.href} ctaId={pkg.cta.id} block>
+                    {pkg.cta.label}
+                  </PrimaryButton>
+                ) : (
+                  <SecondaryLink href={pkg.cta.href} ctaId={pkg.cta.id}>
+                    {pkg.cta.label}
+                  </SecondaryLink>
+                )}
+              </div>
+            </div>
+          </ServiceCard>
+        ))
+      }
+    </div>
+    <div class="retainer">
+      <ServiceCard>
+        <div class="retainer__inner">
+          <div class="retainer__text">
+            <SectionEyebrow>{retainer.label}</SectionEyebrow>
+            <h3>{retainer.title}</h3>
+            {retainer.note && <p class="pkg__note">{retainer.note}</p>}
+          </div>
+          <div class="retainer__side">
+            <p class="pkg__price">
+              {formatPriceRange(retainer.price)} <span class="pkg__unit">{retainer.unit}</span>
+            </p>
+            <SecondaryLink href={retainer.cta.href} ctaId={retainer.cta.id}>{retainer.cta.label}</SecondaryLink>
+          </div>
+        </div>
+      </ServiceCard>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pkg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .pkg__price {
+    margin-top: var(--space-md);
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-size: var(--type-price-size);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  .pkg__unit {
+    color: var(--body);
+    font-family: var(--font-body);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+  }
+
+  .pkg__note {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+
+  .pkg__points {
+    margin-top: var(--space-lg);
+  }
+
+  .pkg__cta {
+    margin-top: auto;
+    padding-top: var(--space-xl);
+  }
+
+  .retainer {
+    margin-top: var(--space-lg);
+  }
+
+  .retainer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md) var(--space-2xl);
+  }
+
+  .retainer__text {
+    flex: 999 1 var(--card-min);
+  }
+
+  .retainer__side {
+    display: flex;
+    flex: 1 1 var(--col-min);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3xs);
+  }
+</style>

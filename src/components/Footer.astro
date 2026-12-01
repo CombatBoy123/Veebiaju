@@ -11,13 +11,7 @@ import { site, isTodo } from '../content/site.et';
 const { footer, company, ui } = site;
 const year = new Date().getFullYear();
 
-const contacts: { value: string; href?: string }[] = [
-  { value: company.businessName },
-  { value: company.registryCode },
-  { value: company.address },
-  { value: company.email, href: `mailto:${company.email}` },
-  { value: company.phone, href: `tel:${company.phone.replace(/\s+/g, '')}` },
-];
+const companyLines = [company.businessName, company.registryCode, company.address];
 ---
 
 <footer class="site-footer" data-section="footer">
@@ -59,15 +53,22 @@ const contacts: { value: string; href?: string }[] = [
       <p class="site-footer__heading">{footer.contactHeading}</p>
       <ul class="site-footer__list site-footer__list--contact">
         {
-          contacts.map(({ value, href }) => (
+          companyLines.map((value) => (
             <li>
-              {href && !isTodo(value) ? (
-                <a class="site-footer__link" href={href}>
-                  {value}
-                </a>
-              ) : (
-                <span class:list={['site-footer__text', { 'site-footer__todo': isTodo(value) }]}>{value}</span>
-              )}
+              <span class:list={['site-footer__text', { 'site-footer__todo': isTodo(value) }]}>{value}</span>
+            </li>
+          ))
+        }
+        {
+          company.contacts.map((person) => (
+            <li class="site-footer__person">
+              <span class="site-footer__name">{person.name}</span>
+              <a class="site-footer__link site-footer__link--wrap" href={`mailto:${person.email}`}>
+                {person.email}
+              </a>
+              <a class="site-footer__link" href={`tel:${person.phoneHref}`}>
+                {person.phone}
+              </a>
             </li>
           ))
         }
@@ -150,6 +151,22 @@ const contacts: { value: string; href?: string }[] = [
 
   .site-footer__text {
     font-size: var(--type-body-size);
+  }
+
+  .site-footer__person {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-xs);
+  }
+
+  .site-footer__name {
+    color: var(--ink);
+    font-size: var(--type-body-size);
+    font-weight: var(--weight-semibold);
+  }
+
+  .site-footer__link--wrap {
+    overflow-wrap: anywhere;
   }
 
   .site-footer__todo {

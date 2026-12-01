@@ -1,0 +1,76 @@
+---
+/** Andmepõhine: mida see päriselt tähendab — aus märkus A/B-testimise kohta, etalon ja käitumisanalüütika. */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import CheckList from '../CheckList.astro';
+import { site } from '../../content/site.et';
+
+const { dataDriven } = site;
+---
+
+<section id="andmed" class="section" data-section="andmed" aria-labelledby="andmed-title">
+  <div class="container data">
+    <div>
+      <SectionEyebrow>{dataDriven.intro.eyebrow}</SectionEyebrow>
+      <h2 id="andmed-title">{dataDriven.intro.title}</h2>
+      <div class="data__note">
+        <p class="data__note-label">{dataDriven.note.label}</p>
+        <p class="data__note-text">{dataDriven.note.text}</p>
+      </div>
+    </div>
+    <div class="data__cards">
+      <ServiceCard elevated>
+        <SectionEyebrow>{dataDriven.benchmark.label}</SectionEyebrow>
+        <h3>{dataDriven.benchmark.title}</h3>
+        <p class="data__text">{dataDriven.benchmark.text}</p>
+      </ServiceCard>
+      <ServiceCard elevated>
+        <SectionEyebrow>{dataDriven.behaviour.label}</SectionEyebrow>
+        <h3>{dataDriven.behaviour.title}</h3>
+        <div class="data__text">
+          <CheckList items={dataDriven.behaviour.points} columns />
+        </div>
+      </ServiceCard>
+    </div>
+  </div>
+</section>
+
+<style>
+  .data {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .data__note {
+    margin-top: var(--space-xl);
+    padding: var(--space-xl);
+    border-radius: var(--radius);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+  }
+
+  .data__note-label {
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .data__note-text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+
+  .data__cards {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  .data__text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+</style>

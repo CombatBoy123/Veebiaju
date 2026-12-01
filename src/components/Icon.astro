@@ -1,23 +1,36 @@
 ---
 /** Joonikoonid (24 × 24, currentColor). Alati dekoratiivsed — tähendus on kõrvalolevas tekstis. */
-const paths = {
+import type { IconName } from '../content/site.et';
+
+const paths: Record<IconName, string> = {
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',
-} as const;
+  check: 'M20 6 9 17l-5-5',
+  x: 'M18 6 6 18M6 6l12 12',
+  plus: 'M12 5v14M5 12h14',
+  'chevron-down': 'm6 9 6 6 6-6',
+  play: 'M8 5.5v13l10.5-6.5z',
+  gauge: 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0',
+  layout: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 9h18M9 21V9',
+  cart: 'M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6M9 20h.01M18 20h.01',
+};
 
 interface Props {
-  name: keyof typeof paths;
-  size?: 'sm' | 'md';
+  name: IconName;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  strokeWidth?: number;
+  /** Täidetud kujund (nt esitusnupp) joone asemel. */
+  filled?: boolean;
 }
 
-const { name, size = 'sm' } = Astro.props;
+const { name, size = 'sm', strokeWidth = 2, filled = false } = Astro.props;
 ---
 
 <svg
   class:list={['icon', `icon--${size}`]}
   viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
+  fill={filled ? 'currentColor' : 'none'}
+  stroke={filled ? 'none' : 'currentColor'}
+  stroke-width={strokeWidth}
   stroke-linecap="round"
   stroke-linejoin="round"
   aria-hidden="true"
@@ -32,6 +45,11 @@ const { name, size = 'sm' } = Astro.props;
     flex: none;
   }
 
+  .icon--xs {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
   .icon--sm {
     width: var(--icon-sm);
     height: var(--icon-sm);
@@ -40,5 +58,15 @@ const { name, size = 'sm' } = Astro.props;
   .icon--md {
     width: var(--icon-md);
     height: var(--icon-md);
+  }
+
+  .icon--lg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .icon--xl {
+    width: var(--icon-xl);
+    height: var(--icon-xl);
   }
 </style>

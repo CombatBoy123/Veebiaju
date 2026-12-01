@@ -1,0 +1,154 @@
+---
+/** Süsteem (#kuidas): Andmepõhine Etalon-Konversioonisüsteem™ — 4 etappi 14 tööpäeva jooksul + kvartalitsükkel. */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import CheckList from '../CheckList.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../content/site.et';
+
+const { system } = site;
+---
+
+<section id="kuidas" class="section" data-section="kuidas" aria-labelledby="kuidas-title">
+  <div class="container">
+    <SectionEyebrow>{system.intro.eyebrow}</SectionEyebrow>
+    <h2 id="kuidas-title">{system.intro.title}</h2>
+    <p class="section-lead">{system.intro.lead}</p>
+    <ol class="section-body card-grid steps">
+      {
+        system.steps.map((step, index) => (
+          <ServiceCard as="li">
+            <div class="step__head">
+              <span class="step__number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <SectionEyebrow>{step.days}</SectionEyebrow>
+            </div>
+            <h3 class="step__title">{step.title}</h3>
+            <div class="step__points">
+              <CheckList items={step.points} />
+            </div>
+          </ServiceCard>
+        ))
+      }
+    </ol>
+    <div class="cycle">
+      <ServiceCard as="div">
+        <div class="cycle__inner">
+          <div class="cycle__intro">
+            <SectionEyebrow>{system.cycle.label}</SectionEyebrow>
+            <h3>{system.cycle.title}</h3>
+          </div>
+          <ol class="cycle__flow" aria-label={system.cycle.flowLabel}>
+            {
+              system.cycle.flow.map((stepText, index) => (
+                <>
+                  {index > 0 && (
+                    <li class="cycle__arrow" aria-hidden="true">
+                      <Icon name="arrow-right" />
+                    </li>
+                  )}
+                  <li class="cycle__step">{stepText}</li>
+                </>
+              ))
+            }
+          </ol>
+        </div>
+      </ServiceCard>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* 1, 2 või 4 veergu — neli etappi ei jää kunagi 3 + 1 paigutusse. */
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 40rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .step__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .step__head :global(.eyebrow) {
+    margin-bottom: 0;
+  }
+
+  .step__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-button);
+    height: var(--icon-button);
+    border-radius: var(--radius-pill);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+    font-family: var(--font-mono);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .step__title {
+    margin-top: var(--space-md);
+  }
+
+  .step__points {
+    margin-top: var(--space-md);
+  }
+
+  .cycle {
+    margin-top: var(--space-lg);
+  }
+
+  .cycle__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-lg) var(--space-2xl);
+  }
+
+  .cycle__intro {
+    flex: 1 1 var(--col-min);
+  }
+
+  .cycle__flow {
+    display: flex;
+    flex: 999 1 var(--card-min-wide);
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cycle__step {
+    flex: 1 1 var(--col-min);
+    padding: var(--space-md);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: var(--type-body-size);
+    line-height: var(--leading-snug);
+  }
+
+  .cycle__arrow {
+    display: flex;
+    align-items: center;
+    color: var(--body);
+  }
+</style>

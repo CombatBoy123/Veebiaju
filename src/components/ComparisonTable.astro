@@ -1,0 +1,151 @@
+---
+/**
+ * Võrdlustabel (DESIGN.md-s puudub — tehtud lõuendi lahenduse järgi).
+ * Meie veerg on esile tõstetud violetse äärisega nagu Featured card. Kitsal ekraanil tabel kerib.
+ */
+import Icon from './Icon.astro';
+import type { ComparisonTableData } from '../content/site.et';
+
+type Props = ComparisonTableData;
+
+const { caption, regionLabel, columns, rows } = Astro.props;
+const lastRow = rows.length - 1;
+---
+
+<div class="table-wrap" role="region" aria-label={regionLabel} tabindex="0">
+  <table class="compare">
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">{columns.criterion}</span></th>
+        <th scope="col">{columns.agency}</th>
+        <th scope="col">{columns.freelancer}</th>
+        <th scope="col" class="compare__us compare__us--top">
+          <span class="compare__badge">{columns.usBadge}</span>
+          {columns.us}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row, rowIndex) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            {[row.agency, row.freelancer, row.us].map((cell, colIndex) => (
+              <td
+                class:list={{
+                  compare__us: colIndex === 2,
+                  'compare__us--bottom': colIndex === 2 && rowIndex === lastRow,
+                }}
+              >
+                <span class="compare__cell">
+                  {cell.mark && (
+                    <span class:list={['compare__mark', `compare__mark--${cell.mark}`]}>
+                      <Icon name={cell.mark === 'yes' ? 'check' : 'x'} strokeWidth={2.5} />
+                    </span>
+                  )}
+                  {cell.text}
+                </span>
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+    padding: var(--space-xs);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .compare {
+    width: 100%;
+    min-width: var(--table-min);
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--leading-snug);
+    text-align: left;
+  }
+
+  .compare th,
+  .compare td {
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: var(--border-w) solid var(--border);
+    vertical-align: top;
+  }
+
+  .compare thead th {
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-weight: var(--weight-semibold);
+    vertical-align: bottom;
+  }
+
+  .compare tbody th {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .compare tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .compare .compare__us {
+    border-right: var(--border-w-strong) solid var(--violet);
+    border-left: var(--border-w-strong) solid var(--violet);
+    color: var(--ink);
+  }
+
+  .compare .compare__us--top {
+    border-top: var(--border-w-strong) solid var(--violet);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+
+  .compare tbody tr:last-child > .compare__us--bottom {
+    border-bottom: var(--border-w-strong) solid var(--violet);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+
+  .compare__badge {
+    display: block;
+    width: fit-content;
+    margin-bottom: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+    font-family: var(--font-mono);
+    font-size: var(--type-badge-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .compare__cell {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .compare__mark {
+    display: inline-flex;
+    flex: none;
+    margin-top: var(--space-3xs);
+  }
+
+  .compare__mark--yes {
+    color: var(--success);
+  }
+
+  .compare__mark--no {
+    color: var(--muted);
+  }
+</style>

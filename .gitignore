@@ -19,3 +19,6 @@ claude-code-prompt.md
 
 # Eraldi tööriist, mitte selle saidi osa
 my-clone/
+
+# Kohalikud tööriistaseaded
+.claude/

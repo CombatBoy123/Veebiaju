@@ -1,0 +1,83 @@
+---
+/** Asutajad: „Kes vastutab teie tulemuse eest?“ Fotod astro:assets kaudu (AVIF/WebP, mõõdud määratud). */
+import { Picture } from 'astro:assets';
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import { founderPhoto } from '../../lib/founder-photos';
+import { site } from '../../content/site.et';
+
+const { founders } = site;
+---
+
+<section id="meist" class="section" data-section="asutajad" aria-labelledby="meist-title">
+  <div class="container">
+    <SectionEyebrow>{founders.intro.eyebrow}</SectionEyebrow>
+    <h2 id="meist-title">{founders.intro.title}</h2>
+    <p class="section-lead">{founders.intro.lead}</p>
+    <div class="section-body card-grid founders">
+      {
+        founders.people.map((person) => (
+          <ServiceCard elevated>
+            <div class="founder__head">
+              <span class="founder__photo">
+                <Picture
+                  src={founderPhoto(person.photo)}
+                  alt={person.name}
+                  width={120}
+                  height={120}
+                  widths={[120, 240]}
+                  sizes="120px"
+                  formats={['avif', 'webp']}
+                />
+              </span>
+              <div>
+                <h3>{person.name}</h3>
+                <p class="founder__role">{person.role}</p>
+              </div>
+            </div>
+            <p class="founder__bio">{person.bio}</p>
+          </ServiceCard>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .founders {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+  }
+
+  .founder__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .founder__photo {
+    flex: none;
+  }
+
+  .founder__photo :global(img) {
+    width: var(--photo-size);
+    height: var(--photo-size);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    object-fit: cover;
+  }
+
+  .founder__role {
+    margin-top: var(--space-2xs);
+    color: var(--violet);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .founder__bio {
+    margin-top: var(--space-lg);
+    font-size: var(--type-body-size);
+  }
+</style>

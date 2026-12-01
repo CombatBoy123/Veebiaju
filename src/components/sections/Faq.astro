@@ -1,0 +1,116 @@
+---
+/** KKK (#kkk): natiivsed <details>/<summary>. Sama andmestik läheb FAQPage JSON-LD-sse (etapp 3). */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../content/site.et';
+
+const { faq, company } = site;
+---
+
+<section id="kkk" class="section" data-section="kkk" aria-labelledby="kkk-title">
+  <div class="container faq">
+    <div class="faq__intro">
+      <SectionEyebrow>{faq.intro.eyebrow}</SectionEyebrow>
+      <h2 id="kkk-title">{faq.intro.title}</h2>
+      <p class="faq__contact">
+        {faq.contactLead}{' '}
+        {
+          company.contacts.map((contact, index) => (
+            <>
+              {index > 0 && ` ${faq.contactJoiner} `}
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            </>
+          ))
+        }
+      </p>
+    </div>
+    <div class="faq__list">
+      {
+        faq.items.map((item, index) => (
+          <details class="faq__item" data-question-id={item.id} open={index === 0}>
+            <summary class="faq__question">
+              {item.question}
+              <span class="faq__icon">
+                <Icon name="plus" strokeWidth={2.5} />
+              </span>
+            </summary>
+            <p class="faq__answer">{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2xl) var(--space-4xl);
+  }
+
+  .faq__intro {
+    flex: 1 1 var(--card-min);
+  }
+
+  .faq__contact {
+    margin-top: var(--space-md);
+    font-size: var(--type-body-size);
+    overflow-wrap: anywhere;
+  }
+
+  .faq__list {
+    flex: 999 1 var(--faq-min);
+    min-width: 0;
+    padding: var(--space-3xs) var(--space-card);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .faq__item + .faq__item {
+    border-top: var(--border-w) solid var(--border);
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--row-min);
+    padding-block: var(--space-md);
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-size: var(--type-body-lg-size);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-button);
+    height: var(--icon-button);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-pill);
+    transition: transform var(--duration-fast) var(--ease);
+  }
+
+  .faq__item[open] .faq__icon {
+    transform: rotate(45deg);
+  }
+
+  .faq__answer {
+    padding: 0 var(--space-xl) var(--space-lg) 0;
+    font-size: var(--type-body-size);
+  }
+</style>

@@ -1,0 +1,238 @@
+---
+/**
+ * Lõpu-CTA + päringuvorm (#audit). Etapp 2: märgendus ja kujundus.
+ * Etapp 3 lisab: /api/lead (POST → 303 /aitah, töötab ka ilma JS-ita), kliendipoolse valideerimise,
+ * veateated, meepoti/ajatempli kontrolli ja analüütika sündmused.
+ */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import CheckList from '../CheckList.astro';
+import PrimaryButton from '../PrimaryButton.astro';
+import SecondaryLink from '../SecondaryLink.astro';
+import Icon from '../Icon.astro';
+import { site, isTodo } from '../../content/site.et';
+
+const { leadForm } = site;
+const { form, call } = leadForm;
+const { fields } = form;
+---
+
+<section id="audit" class="section" data-section="audit" aria-labelledby="audit-title">
+  <div class="container">
+    <div class="audit">
+      <div class="audit__intro">
+        <SectionEyebrow>{leadForm.intro.eyebrow}</SectionEyebrow>
+        <h2 id="audit-title">{leadForm.intro.title}</h2>
+        <p class="section-lead">{leadForm.intro.lead}</p>
+        <div class="audit__points">
+          <CheckList items={leadForm.points} size="md" />
+        </div>
+        <div class="audit__call">
+          <p>{call.lead}</p>
+          {
+            isTodo(call.cta.href) ? (
+              <p class="audit__call-todo">
+                <span class="audit__call-label">{call.cta.label}</span>
+                <span class="todo">{call.cta.href}</span>
+              </p>
+            ) : (
+              <SecondaryLink href={call.cta.href} ctaId={call.cta.id}>
+                {call.cta.label}
+              </SecondaryLink>
+            )
+          }
+        </div>
+      </div>
+
+      <form class="form" action={form.action} method="post" aria-labelledby="audit-title" data-lead-form>
+        <div class="form__summary" role="alert" tabindex="-1" hidden data-form-summary></div>
+
+        <div class="field">
+          <label for="f-nimi">{fields.name.label}</label>
+          <input id="f-nimi" name="nimi" type="text" autocomplete="name" required aria-describedby="f-nimi-viga" />
+          <p class="field__error" id="f-nimi-viga" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-epost">{fields.email.label}</label>
+          <input
+            id="f-epost"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            aria-describedby="f-epost-viga"
+          />
+          <p class="field__error" id="f-epost-viga" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-veeb">{fields.website.label}</label>
+          <input
+            id="f-veeb"
+            name="veebileht"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            placeholder={fields.website.placeholder}
+            required
+            aria-describedby="f-veeb-viga"
+          />
+          <p class="field__error" id="f-veeb-viga" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-eelarve">{fields.budget.label}</label>
+          <div class="field__select">
+            <select id="f-eelarve" name="eelarve" required aria-describedby="f-eelarve-viga">
+              <option value="">{fields.budget.placeholder}</option>
+              {fields.budget.options.map((option) => <option value={option.value}>{option.label}</option>)}
+            </select>
+            <span class="field__chevron">
+              <Icon name="chevron-down" />
+            </span>
+          </div>
+          <p class="field__error" id="f-eelarve-viga" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-tel">
+            {fields.phone.label} <span class="field__optional">{fields.phone.optional}</span>
+          </label>
+          <input id="f-tel" name="telefon" type="tel" autocomplete="tel" />
+        </div>
+
+        <div class="visually-hidden" aria-hidden="true">
+          <label for="f-firma">{form.honeypotLabel}</label>
+          <input id="f-firma" name="firma" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="ts" value="" data-form-ts />
+
+        <PrimaryButton type="submit" ctaId={form.submit.id} block>{form.submit.label}</PrimaryButton>
+        <p class="form__privacy">
+          {form.privacyText} <a href={form.privacyLink.href}>{form.privacyLink.label}</a>{form.privacyAfter}
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .audit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3xl) var(--space-4xl);
+    padding: var(--space-card-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .audit__intro {
+    flex: 1 1 var(--card-min-wide);
+    min-width: 0;
+  }
+
+  .audit__points {
+    margin-top: var(--space-xl);
+  }
+
+  .audit__call {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: var(--border-w) solid var(--border);
+    font-size: var(--type-body-size);
+  }
+
+  .audit__call-todo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+
+  .audit__call-label {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .form {
+    display: flex;
+    flex: 999 1 var(--form-min);
+    flex-direction: column;
+    gap: var(--space-lg);
+    min-width: 0;
+  }
+
+  .form__summary {
+    padding: var(--space-md);
+    border: var(--border-w) solid var(--ink);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-size: var(--type-body-size);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .field label {
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-semibold);
+  }
+
+  .field__optional {
+    color: var(--body);
+    font-weight: var(--weight-regular);
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    min-height: var(--input-height);
+    padding: var(--space-sm) var(--space-md);
+    border: var(--border-w) solid var(--muted);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: var(--type-body-size);
+  }
+
+  .field input::placeholder {
+    color: var(--muted);
+  }
+
+  .field__select {
+    position: relative;
+  }
+
+  .field select {
+    padding-right: var(--space-3xl);
+    appearance: none;
+  }
+
+  .field__chevron {
+    position: absolute;
+    top: 50%;
+    right: var(--space-md);
+    display: inline-flex;
+    color: var(--ink);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .field__error {
+    color: var(--ink);
+    font-size: var(--type-small-size);
+  }
+
+  .form__privacy {
+    font-size: var(--type-small-size);
+  }
+</style>

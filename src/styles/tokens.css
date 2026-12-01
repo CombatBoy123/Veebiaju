@@ -59,6 +59,7 @@
   --type-label-size: 0.75rem;                                      /* 12px: eyebrow, kasupillid */
   --type-badge-size: 0.6875rem;                                    /* 11px */
 
+  --leading-none: 1;
   --leading-tight: 1.12;
   --leading-heading: 1.2;
   --leading-snug: 1.4;
@@ -85,6 +86,7 @@
   --space-button-y: 0.875rem; /* 14px — DESIGN.md Primary button */
   --space-button-x: 2rem;     /* 32px */
   --space-card: 1.5rem;       /* 24px — DESIGN.md Service cards 20–24px */
+  --space-card-lg: clamp(1.5rem, 0.857rem + 2.857vw, 3rem); /* 24 → 48px suurte kaartide sisevahe */
 
   /* Kuju ja sügavus */
   --radius: 16px;
@@ -106,13 +108,27 @@
   --header-height: 4rem;
   --logo-height: 38px;
   --logo-height-sm: 32px;
+  --card-min: 18rem;       /* kaardiruudustiku veeru miinimumlaius */
+  --card-min-wide: 20rem;
+  --form-min: 26rem;
+  --faq-min: 35rem;
+  --table-min: 42.5rem;    /* võrdlustabeli miinimumlaius — kitsamal ekraanil tabel kerib */
+  --photo-size: 7.5rem;    /* asutaja foto 120px */
+  --avatar-size: 2.5rem;   /* usaldusrea foto 40px */
+  --avatar-ring: 2px;
+  --play-size: clamp(4rem, 3.464rem + 2.381vw, 5.25rem); /* VSL-i esitusnupp 64 → 84px */
+  --row-min: 4rem;         /* KKK küsimuse rea kõrgus */
+  --icon-button: 2rem;
 
   /* Interaktsioon ja ligipääsetavus */
   --tap-min: 2.75rem;       /* 44px puuteala */
   --button-height: 3.25rem; /* 52px */
   --input-height: 3rem;     /* 48px */
+  --icon-xs: 0.75rem;
   --icon-sm: 1rem;
   --icon-md: 1.125rem;
+  --icon-lg: 1.375rem;
+  --icon-xl: 1.875rem;
   --focus-w: 2px;
   --focus-offset: 3px;
   --underline-offset: 0.2em;

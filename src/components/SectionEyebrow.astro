@@ -1,0 +1,31 @@
+---
+/** DESIGN.md → Section eyebrow: Geist Mono, suurtähed, violetne, nummerdatud („01 — PROBLEEM“). */
+interface Props {
+  /** Kaardi sees võib silt olla neutraalne (body). */
+  tone?: 'violet' | 'body';
+}
+
+const { tone = 'violet' } = Astro.props;
+---
+
+<p class:list={['eyebrow', `eyebrow--${tone}`]}><slot /></p>
+
+<style>
+  .eyebrow {
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+  }
+
+  .eyebrow--violet {
+    color: var(--violet);
+  }
+
+  .eyebrow--body {
+    color: var(--body);
+  }
+</style>

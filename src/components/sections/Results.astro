@@ -1,0 +1,49 @@
+---
+/**
+ * Tulemused: renderdub ainult siis, kui site.et.ts-is on vähemalt üks verified: true juhtum.
+ * Väljamõeldud kliente, numbreid ega tsitaate ei näidata kunagi.
+ */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import { site } from '../../content/site.et';
+
+const { results } = site;
+const verified = results.cases.filter((item) => item.verified);
+---
+
+{
+  verified.length > 0 && (
+    <section id="tulemused" class="section" data-section="tulemused" aria-labelledby="tulemused-title">
+      <div class="container">
+        <SectionEyebrow>{results.intro.eyebrow}</SectionEyebrow>
+        <h2 id="tulemused-title">{results.intro.title}</h2>
+        <div class="section-body card-grid">
+          {verified.map((item) => (
+            <ServiceCard elevated>
+              <p class="result__client">{item.client}</p>
+              <h3>{item.title}</h3>
+              <p class="result__summary">{item.summary}</p>
+            </ServiceCard>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .result__client {
+    margin-bottom: var(--space-sm);
+    color: var(--violet);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .result__summary {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+</style>

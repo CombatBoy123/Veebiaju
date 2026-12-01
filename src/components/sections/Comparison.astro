@@ -1,0 +1,19 @@
+---
+/** Võrdlus: „Miks mitte agentuur või vabakutseline?“ */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ComparisonTable from '../ComparisonTable.astro';
+import { site } from '../../content/site.et';
+
+const { comparison } = site;
+---
+
+<section id="vordlus" class="section" data-section="vordlus" aria-labelledby="vordlus-title">
+  <div class="container">
+    <SectionEyebrow>{comparison.intro.eyebrow}</SectionEyebrow>
+    <h2 id="vordlus-title">{comparison.intro.title}</h2>
+    <p class="section-lead">{comparison.intro.lead}</p>
+    <div class="section-body">
+      <ComparisonTable {...comparison.table} />
+    </div>
+  </div>
+</section>

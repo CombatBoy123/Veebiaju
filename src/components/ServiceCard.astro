@@ -1,0 +1,56 @@
+---
+/**
+ * DESIGN.md → Service cards / Featured card.
+ * Valge kaart, 1px soe ääris, 16px raadius. Featured: 1,5px violetne ääris ja violetne märk (nt „Põhipakett“).
+ * Sisu ja selle paigutuse annab kasutav komponent (slot).
+ */
+interface Props {
+  as?: 'article' | 'div' | 'li';
+  featured?: boolean;
+  elevated?: boolean;
+  badge?: string;
+}
+
+const { as: Tag = 'article', featured = false, elevated = false, badge } = Astro.props;
+---
+
+<Tag class:list={['card', { 'card--featured': featured, 'card--elevated': elevated && !featured }]}>
+  {badge && <span class="card__badge">{badge}</span>}
+  <slot />
+</Tag>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-card);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .card--elevated {
+    box-shadow: var(--shadow);
+  }
+
+  .card--featured {
+    border: var(--border-w-strong) solid var(--violet);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card__badge {
+    align-self: flex-start;
+    margin-bottom: var(--space-sm);
+    padding: var(--space-3xs) var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+    font-family: var(--font-mono);
+    font-size: var(--type-badge-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+  }
+</style>

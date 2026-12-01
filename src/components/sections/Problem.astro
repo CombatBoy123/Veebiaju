@@ -1,0 +1,52 @@
+---
+/** Probleem: tasuline liiklus maandub lehel, mis ei müü — 3 tüüpilist lekkekohta, ilma väljamõeldud statistikata. */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../content/site.et';
+
+const { problem } = site;
+---
+
+<section id="probleem" class="section" data-section="probleem" aria-labelledby="probleem-title">
+  <div class="container">
+    <SectionEyebrow>{problem.intro.eyebrow}</SectionEyebrow>
+    <h2 id="probleem-title">{problem.intro.title}</h2>
+    <p class="section-lead">{problem.intro.lead}</p>
+    <div class="section-body card-grid">
+      {
+        problem.items.map((item) => (
+          <ServiceCard elevated>
+            <span class="leak__icon">
+              <Icon name={item.icon} size="lg" strokeWidth={1.8} />
+            </span>
+            <SectionEyebrow tone="body">{item.label}</SectionEyebrow>
+            <h3>{item.title}</h3>
+            <p class="leak__text">{item.text}</p>
+          </ServiceCard>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .leak__icon {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-bottom: var(--space-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .leak__text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+/** Sobivus: kellele sobib ja kellele ei sobi + CTA. */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import ServiceCard from '../ServiceCard.astro';
+import CheckList from '../CheckList.astro';
+import PrimaryButton from '../PrimaryButton.astro';
+import { site } from '../../content/site.et';
+
+const { fit } = site;
+---
+
+<section id="sobivus" class="section" data-section="sobivus" aria-labelledby="sobivus-title">
+  <div class="container">
+    <SectionEyebrow>{fit.intro.eyebrow}</SectionEyebrow>
+    <h2 id="sobivus-title">{fit.intro.title}</h2>
+    <div class="section-body fit">
+      <ServiceCard elevated>
+        <h3>{fit.yes.title}</h3>
+        <div class="fit__list">
+          <CheckList items={fit.yes.items} size="md" />
+        </div>
+        <p class="fit__signal"><strong>{fit.yes.signal.strong}</strong> {fit.yes.signal.text}</p>
+      </ServiceCard>
+      <ServiceCard>
+        <h3>{fit.no.title}</h3>
+        <div class="fit__list">
+          <CheckList items={fit.no.items} variant="no" size="md" />
+        </div>
+      </ServiceCard>
+    </div>
+    <div class="fit__closing">
+      <p class="fit__closing-text">{fit.closing.text}</p>
+      <PrimaryButton href={fit.closing.cta.href} ctaId={fit.closing.cta.id}>{fit.closing.cta.label}</PrimaryButton>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+    gap: var(--space-lg);
+  }
+
+  .fit__list {
+    margin-top: var(--space-lg);
+  }
+
+  .fit__signal {
+    margin-top: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-sm);
+    background: var(--success-tint);
+    color: var(--success-ink);
+    font-size: var(--type-body-size);
+  }
+
+  .fit__closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm) var(--space-xl);
+    margin-top: var(--space-2xl);
+    text-align: center;
+  }
+
+  .fit__closing-text {
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-size: var(--type-body-lg-size);
+    font-weight: var(--weight-semibold);
+  }
+</style>

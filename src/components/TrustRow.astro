@@ -1,0 +1,85 @@
+---
+/**
+ * Usaldusrida hero all. Asendab DESIGN.md „Social proof“ mustrit: väljamõeldud avatarid, tähed ja
+ * arvustuste arvud on keelatud, seega näitame päris asutajaid ja linki garantii tingimustele.
+ */
+import { Picture } from 'astro:assets';
+import SecondaryLink from './SecondaryLink.astro';
+import { founderPhoto } from '../lib/founder-photos';
+import type { Cta, Founder } from '../content/site.et';
+
+interface Props {
+  founders: Founder[];
+  label: { strong: string; rest: string };
+  link: Cta;
+}
+
+const { founders, label, link } = Astro.props;
+---
+
+<div class="trust">
+  <p class="trust__people">
+    <span class="trust__avatars">
+      {
+        founders.map((person) => (
+          <Picture
+            src={founderPhoto(person.photo)}
+            alt=""
+            width={40}
+            height={40}
+            widths={[40, 80]}
+            sizes="40px"
+            formats={['avif', 'webp']}
+          />
+        ))
+      }
+    </span>
+    <span><strong class="trust__names">{label.strong}</strong>{label.rest}</span>
+  </p>
+  <SecondaryLink href={link.href} ctaId={link.id}>{link.label}</SecondaryLink>
+</div>
+
+<style>
+  .trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-xl);
+    font-size: var(--type-small-size);
+  }
+
+  .trust__people {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    text-align: left;
+  }
+
+  .trust__avatars {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .trust__avatars :global(picture) {
+    display: block;
+  }
+
+  .trust__avatars :global(picture + picture) {
+    margin-left: calc(-1 * var(--space-sm));
+  }
+
+  .trust__avatars :global(img) {
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border: var(--avatar-ring) solid var(--card);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 var(--border-w) var(--border);
+    object-fit: cover;
+  }
+
+  .trust__names {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+</style>

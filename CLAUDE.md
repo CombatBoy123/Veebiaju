@@ -29,5 +29,5 @@ Puuduv fakt kirjutatakse faili `src/content/site.et.ts` kujul `TODO(asutaja): mi
 - CTA värv jääb `#EE6A1A` (valge tekst ~3,1:1) — asutaja otsus.
 - `--muted` ainult ikoonidele ja ääristele; vormiväljade ääris on `--muted`.
 - Logo on `src/assets/veebiaju-logo.svg` (allikas „veebiaju logo 2“); favicon on logo tärnimärk.
-- Domeeni kohatäide on `https://veebiaju.invalid`, kuni päris domeen on teada.
+- Domeen on `https://veebiaju.ee` (plaanis, pole veel registreeritud — kinnita enne avaldamist); ettevõte pole veel registreeritud.
 - `my-clone/` on eraldi tööriist, välistatud git'ist ja `tsconfig`-ist.

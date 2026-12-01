@@ -1,0 +1,99 @@
+---
+/** Garantii (#garantii): +20% eesmärk, suhtelise kasvu näide ja kõik tingimused nähtaval. */
+import SectionEyebrow from '../SectionEyebrow.astro';
+import CheckList from '../CheckList.astro';
+import { site, isTodo } from '../../content/site.et';
+
+const { guarantee } = site;
+---
+
+<section id="garantii" class="section" data-section="garantii" aria-labelledby="garantii-title">
+  <div class="container">
+    <SectionEyebrow>{guarantee.intro.eyebrow}</SectionEyebrow>
+    <h2 id="garantii-title">{guarantee.intro.title}</h2>
+    <div class="section-body guarantee">
+      <div>
+        <p class="guarantee__label">{guarantee.stat.label}</p>
+        <p class="guarantee__value">{guarantee.stat.value}</p>
+        <p class="guarantee__caption">{guarantee.stat.caption}</p>
+        <div class="guarantee__example">
+          <p>
+            {guarantee.example.before}<strong>{guarantee.example.strong}</strong>{guarantee.example.after}
+          </p>
+          {
+            isTodo(guarantee.example.todo) && (
+              <p class="guarantee__todo">
+                <span class="todo">{guarantee.example.todo}</span>
+              </p>
+            )
+          }
+        </div>
+      </div>
+      <div>
+        <h3>{guarantee.termsTitle}</h3>
+        <div class="guarantee__terms">
+          <CheckList items={guarantee.terms} size="md" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .guarantee {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr));
+    gap: var(--space-2xl) var(--space-3xl);
+    padding: var(--space-card-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .guarantee__label {
+    color: var(--body);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .guarantee__value {
+    margin-top: var(--space-2xs);
+    color: var(--primary);
+    font-family: var(--font-head);
+    font-size: var(--type-stat-size);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-none);
+  }
+
+  .guarantee__caption {
+    margin-top: var(--space-sm);
+    color: var(--ink);
+    font-weight: var(--weight-medium);
+  }
+
+  .guarantee__example {
+    margin-top: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: var(--type-body-size);
+  }
+
+  .guarantee__example strong {
+    color: var(--ink);
+  }
+
+  .guarantee__todo {
+    margin-top: var(--space-sm);
+  }
+
+  .guarantee__terms {
+    margin-top: var(--space-md);
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+/** Hero (keskele joondatud): märk, lubadus, CTA-d, kasupillid, usaldusrida ja VSL. Ostja küsimus: „Kas see on minu jaoks?“ */
+import PrimaryButton from '../PrimaryButton.astro';
+import SecondaryLink from '../SecondaryLink.astro';
+import TopBadge from '../TopBadge.astro';
+import BenefitPills from '../BenefitPills.astro';
+import TrustRow from '../TrustRow.astro';
+import VideoFrame from '../VideoFrame.astro';
+import { site } from '../../content/site.et';
+
+const { hero, founders } = site;
+---
+
+<section class="section hero" data-section="hero" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    <TopBadge>{hero.badge}</TopBadge>
+    <h1 id="hero-title" class="hero__title">
+      {hero.titleStart}<span class="hero__accent">{hero.titleAccent}</span>{hero.titleEnd}
+    </h1>
+    <p class="hero__lead">{hero.lead}</p>
+    <div class="hero__actions">
+      <PrimaryButton href={hero.primaryCta.href} ctaId={hero.primaryCta.id}>{hero.primaryCta.label}</PrimaryButton>
+      <SecondaryLink href={hero.secondaryCta.href} ctaId={hero.secondaryCta.id}>{hero.secondaryCta.label}</SecondaryLink>
+    </div>
+    <div class="hero__pills">
+      <BenefitPills items={hero.benefits} label={hero.benefitsLabel} />
+    </div>
+    <div class="hero__trust">
+      <TrustRow founders={founders.people} label={hero.trust.label} link={hero.trust.link} />
+    </div>
+    <div class="hero__video">
+      <VideoFrame {...hero.vsl} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-3xl) var(--space-section);
+  }
+
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero__title {
+    max-width: var(--hero-max);
+    margin-top: var(--space-xl);
+  }
+
+  .hero__accent {
+    color: var(--primary);
+  }
+
+  .hero__lead {
+    max-width: var(--heading-max);
+    margin-top: var(--space-lg);
+    font-size: var(--type-lead-size);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm) var(--space-2xl);
+    margin-top: var(--space-2xl);
+  }
+
+  .hero__pills,
+  .hero__trust {
+    margin-top: var(--space-xl);
+  }
+
+  .hero__video {
+    width: 100%;
+    max-width: var(--hero-max);
+    margin-top: var(--space-3xl);
+  }
+</style>
