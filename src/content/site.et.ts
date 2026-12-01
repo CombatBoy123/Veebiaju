@@ -83,6 +83,8 @@ export interface PricePackage {
   cta: Cta;
   /** true = oranž peamine CTA, muidu violetne tekstilink. */
   primary?: boolean;
+  /** Kuutasu (püsileping) või ühekordne hind — JSON-LD jaoks. */
+  billing?: 'once' | 'monthly';
 }
 
 export interface ComparisonCell {
@@ -144,6 +146,49 @@ export interface LeadFormContent {
   privacyText: string;
   privacyLink: Link;
   privacyAfter: string;
+  /** Sama tekst brauseri ja serveri valideerimisel (src/lib/lead.ts). */
+  errors: {
+    summaryTitle: string;
+    required: string;
+    email: string;
+    website: string;
+    budget: string;
+    phone: string;
+    tooLong: string;
+  };
+}
+
+export interface PrivacySection {
+  id: string;
+  title: string;
+  /** Vastutava töötleja lõik: nimi, asukoht ja registriandmed tulevad company-objektist. */
+  controller?: { lead: string; addressLabel: string };
+  paragraphs?: string[];
+  items?: CheckItem[];
+  bullets?: string[];
+  afterText?: string;
+  table?: { caption: string; headers: string[]; rows: string[][] };
+  linkParagraph?: { before: string; link: Link; after: string };
+  todos?: string[];
+  /** Kuva asutajate kontaktid (company.contacts). */
+  contacts?: boolean;
+}
+
+/** Küpsisebänneri tekstid (vanilla-cookieconsent). */
+export interface ConsentTexts {
+  title: string;
+  description: string;
+  privacyLink: Link;
+  acceptAll: string;
+  rejectAll: string;
+  settings: string;
+  prefsTitle: string;
+  save: string;
+  close: string;
+  necessaryTitle: string;
+  necessaryText: string;
+  analyticsTitle: string;
+  analyticsText: string;
 }
 
 export interface SiteContent {
@@ -152,7 +197,12 @@ export interface SiteContent {
   url: string;
   company: Company;
   ui: { skipLink: string; logoAlt: string; homeLabel: string };
-  pages: { home: PageMeta };
+  pages: { home: PageMeta; thanks: PageMeta; privacy: PageMeta; notFound: PageMeta };
+  seo: {
+    ogLocale: string;
+    /** Tee kausta public/ (nt '/og.png'). TODO-väärtusega og:image jäetakse välja. */
+    ogImage: string;
+  };
   header: { navLabel: string; nav: Link[]; cta: Cta };
   hero: {
     badge: string;
@@ -197,7 +247,33 @@ export interface SiteContent {
   founders: { intro: SectionIntro; people: Founder[] };
   results: { intro: SectionIntro; cases: ResultCase[] };
   faq: { intro: SectionIntro; contactLead: string; items: FaqItem[] };
-  leadForm: { intro: SectionIntro; points: string[]; call: { lead: string; cta: Cta }; form: LeadFormContent };
+  leadForm: {
+    intro: SectionIntro;
+    points: string[];
+    call: { lead: string; cta: Cta };
+    form: LeadFormContent;
+    /** Lihtsad vastuslehed JS-ita kasutajale (api/lead.ts). */
+    serverPages: { errorTitle: string; errorLead: string; back: Link; failTitle: string; failLead: string };
+  };
+  thanks: {
+    title: string;
+    lead: string;
+    responseTime: string;
+    nextLabel: string;
+    steps: string[];
+    guarantee: Cta;
+    home: Cta;
+  };
+  notFound: { badge: string; title: string; text: string; cta: Cta; linksLabel: string; links: Link[] };
+  privacy: {
+    draft: { label: string; note: string };
+    title: string;
+    updatedLabel: string;
+    updated: string;
+    tocLabel: string;
+    sections: PrivacySection[];
+  };
+  consent: ConsentTexts;
   footer: {
     tagline: string;
     navHeading: string;
@@ -274,6 +350,26 @@ export const site: SiteContent = {
       description:
         'Tõstame teie e-poe või kodulehe konversioonimäära vähemalt 20% 60 päevaga, ilma reklaamieelarvet suurendamata. Tarne 14 tööpäevaga, tulemuse garantii.',
     },
+    thanks: {
+      title: 'Aitäh — päring on kohale jõudnud | Veebiaju',
+      description:
+        'Teie etalon-auditi päring jõudis Veebiajuni. Vaatame teie veebilehe üle ja võtame ühendust 20-minutilise kõne kokkuleppimiseks.',
+    },
+    privacy: {
+      title: 'Privaatsuspoliitika | Veebiaju',
+      description:
+        'Kuidas Veebiaju kogub, kasutab ja kaitseb päringuvormi ja analüütika andmeid ning millised on teie õigused.',
+    },
+    notFound: {
+      title: 'Lehte ei leitud | Veebiaju',
+      description:
+        'Seda lehte ei leitud. Vaadake avalehelt, kuidas Veebiaju tõstab e-poe või kodulehe konversioonimäära.',
+    },
+  },
+
+  seo: {
+    ogLocale: 'et_EE',
+    ogImage: 'TODO(asutaja): jagamispilt public/og.png (1200 × 630 px)',
   },
 
   header: {
@@ -562,6 +658,7 @@ export const site: SiteContent = {
       title: 'CRO ja andmehalduse püsileping',
       price: prices.retainer,
       unit: '/ kuu + km',
+      billing: 'monthly',
       note: 'Tehniline haldus, monitooring, kord kvartalis analüüs ja CRO-arendused.',
       points: [],
       cta: { id: 'pricing_retainer', label: 'Küsi lisa', href: '#audit' },
@@ -699,7 +796,179 @@ export const site: SiteContent = {
       privacyText: 'Kasutame teie andmeid ainult päringule vastamiseks ja pakkumise koostamiseks. Loe lähemalt:',
       privacyLink: { label: 'privaatsuspoliitika', href: '/privaatsus' },
       privacyAfter: '.',
+      errors: {
+        summaryTitle: 'Palun parandage vormis järgmised väljad:',
+        required: 'See väli on kohustuslik.',
+        email: 'Sisestage korrektne e-posti aadress, nt nimi@firma.ee.',
+        website: 'Sisestage ettevõtte veebilehe aadress, nt firma.ee.',
+        budget: 'Valige igakuine reklaamieelarve.',
+        phone: 'Telefoninumbris võivad olla ainult numbrid, tühikud ja + märk.',
+        tooLong: 'Tekst on liiga pikk.',
+      },
     },
+    serverPages: {
+      errorTitle: 'Vormis on vigu',
+      errorLead: 'Palun parandage järgmised väljad ja saatke vorm uuesti:',
+      back: { label: 'Tagasi vormi juurde', href: '/#audit' },
+      failTitle: 'Päringu saatmine ebaõnnestus',
+      failLead: 'Vabandame! Palun proovige mõne minuti pärast uuesti või kirjutage meile otse:',
+    },
+  },
+
+  thanks: {
+    title: 'Aitäh! Teie päring jõudis kohale.',
+    lead: 'Vaatame teie veebilehe üle ja võtame ühendust, et leppida kokku 20-minutiline kõne.',
+    responseTime: 'TODO(asutaja): mis aja jooksul vastate?',
+    nextLabel: 'Mis edasi',
+    steps: [
+      'Vaatame teie veebilehe ja sisestatud andmed läbi.',
+      'Võtame ühendust e-posti või telefoni teel, et leppida kokku 20-minutiline kõne.',
+      'Kõnes räägime, kas etalon-audit on teile õige järgmine samm.',
+    ],
+    guarantee: { id: 'thanks_garantii', label: 'Loe, kuidas garantii toimib', href: '/#garantii' },
+    home: { id: 'thanks_home', label: 'Tagasi avalehele', href: '/' },
+  },
+
+  notFound: {
+    badge: 'Viga 404',
+    title: 'Seda lehte ei leitud',
+    text: 'Leht võib olla kolinud või aadressis on trükiviga. Kõik oluline on avalehel.',
+    cta: { id: '404_home', label: 'Mine avalehele', href: '/' },
+    linksLabel: 'Kasulikud lingid',
+    links: mainNav,
+  },
+
+  privacy: {
+    draft: {
+      label: 'Mustand — vajab juristi ülevaatust',
+      note: 'Puuduvad andmed on märgitud kujul TODO(asutaja).',
+    },
+    title: 'Privaatsuspoliitika',
+    updatedLabel: 'Viimati uuendatud:',
+    updated: 'TODO(asutaja): kuupäev',
+    tocLabel: 'Sisukord',
+    sections: [
+      {
+        id: 'vastutaja',
+        title: '1. Kes vastutab teie andmete eest',
+        controller: { lead: 'Teie isikuandmete eest vastutab', addressLabel: 'Asukoht:' },
+      },
+      {
+        id: 'andmed',
+        title: '2. Milliseid andmeid kogume',
+        items: [
+          {
+            strong: 'Päringuvormi kaudu:',
+            text: 'nimi, töö e-post, ettevõtte veebileht, igakuise reklaamieelarve vahemik ja soovi korral telefoninumber.',
+          },
+          {
+            strong: 'Analüütika kaudu, ainult teie nõusolekul:',
+            text: 'seadme ja brauseri üldandmed, liikumine lehel, klikid ja sessioonide salvestused.',
+          },
+          { strong: 'Spämmikaitseks:', text: 'vormi täitmise aeg ja varjatud kontrollväli. CAPTCHA-t me ei kasuta.' },
+        ],
+        afterText: 'Turundusnõusolekut me vormis ei küsi.',
+      },
+      {
+        id: 'eesmark',
+        title: '3. Milleks ja mis alusel andmeid kasutame',
+        items: [
+          {
+            strong: 'Päringule vastamine ja pakkumise koostamine',
+            text: '— lepingueelsed toimingud teie taotlusel (IKÜM art 6 lg 1 p b).',
+          },
+          {
+            strong: 'Veebilehe kasutuse mõõtmine ja parendamine',
+            text: '— teie nõusolek (IKÜM art 6 lg 1 p a). Nõusoleku saate igal ajal tagasi võtta.',
+          },
+          { strong: 'Spämmi tõrjumine', text: '— õigustatud huvi (IKÜM art 6 lg 1 p f).' },
+        ],
+      },
+      {
+        id: 'kupsised',
+        title: '4. Küpsised ja analüütika',
+        paragraphs: [
+          'Vaikimisi on kõik analüütikaküpsised välja lülitatud (Google Consent Mode v2). Google Analytics 4 ja Microsoft Clarity laaditakse alles siis, kui olete valinud „Nõustun kõigiga“. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
+        ],
+        table: {
+          caption: 'Kasutatavad küpsised ja teenused',
+          headers: ['Kategooria', 'Teenus', 'Eesmärk', 'Alus'],
+          rows: [
+            ['Hädavajalik', 'Nõusolekuhaldur', 'Teie küpsisevaliku meelespidamine', 'Õigustatud huvi'],
+            ['Analüütika', 'Google Analytics 4', 'Külastuste ja päringute mõõtmine', 'Nõusolek'],
+            ['Analüütika', 'Microsoft Clarity', 'Klikikaardid ja sessioonide salvestused', 'Nõusolek'],
+          ],
+        },
+        todos: ['TODO(asutaja): küpsiste nimed ja säilitusajad'],
+      },
+      {
+        id: 'edastamine',
+        title: '5. Kellele andmeid edastame',
+        paragraphs: [
+          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Netlify), päringute töövoog, e-posti teenus, Google (GA4) ja Microsoft (Clarity).',
+        ],
+        todos: ['TODO(asutaja): volitatud töötlejate täpne nimekiri, asukohad ja kaitsemeetmed EMP-väliseks edastuseks'],
+      },
+      {
+        id: 'sailitamine',
+        title: '6. Kui kaua andmeid säilitame',
+        items: [
+          { strong: 'Päringuvormi andmed:', text: 'TODO(asutaja): säilitusaeg' },
+          { strong: 'Analüütikaandmed:', text: 'TODO(asutaja): GA4 ja Clarity säilitusperiood' },
+          { strong: 'Küpsisevalik:', text: 'TODO(asutaja): kehtivusaeg' },
+        ],
+      },
+      {
+        id: 'oigused',
+        title: '7. Teie õigused',
+        paragraphs: ['Teil on õigus:'],
+        bullets: [
+          'tutvuda oma andmetega;',
+          'nõuda ebaõigete andmete parandamist;',
+          'nõuda andmete kustutamist;',
+          'piirata andmete töötlemist;',
+          'esitada töötlemisele vastuväide;',
+          'saada oma andmed masinloetaval kujul;',
+          'võtta nõusolek igal ajal tagasi.',
+        ],
+        linkParagraph: {
+          before: 'Kui leiate, et rikume teie õigusi, võite pöörduda Andmekaitse Inspektsiooni poole:',
+          link: { label: 'www.aki.ee', href: 'https://www.aki.ee' },
+          after: '.',
+        },
+      },
+      {
+        id: 'projektid',
+        title: '8. Projektide andmed',
+        paragraphs: [
+          'Kliendiprojektide tulemused salvestame anonüümitud ja koondatud kujul (valdkond, muudatus, konversiooni muutus), et oma etaloni parandada. Konkreetse kliendi andmeid ei avaldata.',
+        ],
+      },
+      {
+        id: 'kontakt',
+        title: '9. Kontakt',
+        paragraphs: ['Andmekaitse küsimuste ja õiguste kasutamise korral võtke ühendust:'],
+        contacts: true,
+      },
+    ],
+  },
+
+  consent: {
+    title: 'Küpsised ja analüütika',
+    description:
+      'Kasutame analüütikat (Google Analytics 4 ja Microsoft Clarity) ainult teie nõusolekul, et mõista, kuidas lehte kasutatakse, ja seda paremaks teha.',
+    privacyLink: { label: 'Loe lähemalt privaatsuspoliitikast', href: '/privaatsus' },
+    acceptAll: 'Nõustun kõigiga',
+    rejectAll: 'Keeldun',
+    settings: 'Seaded',
+    prefsTitle: 'Küpsiste seaded',
+    save: 'Salvesta valik',
+    close: 'Sulge',
+    necessaryTitle: 'Hädavajalikud',
+    necessaryText: 'Vajalikud lehe toimimiseks ja teie küpsisevaliku meelespidamiseks. Neid ei saa välja lülitada.',
+    analyticsTitle: 'Analüütika',
+    analyticsText:
+      'Google Analytics 4 ja Microsoft Clarity aitavad mõista, kuidas lehte kasutatakse (külastused, klikid, sessioonide salvestused). Laaditakse ainult teie nõusolekul.',
   },
 
   footer: {

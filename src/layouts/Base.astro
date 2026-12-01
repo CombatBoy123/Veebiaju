@@ -1,7 +1,7 @@
 ---
 /**
- * Põhipaigutus: <head> (SEO põhi, fondid, favicon), „Liigu sisu juurde“, päis, <main> ja jalus.
- * Open Graph, JSON-LD ja Consent Mode lisanduvad etapis 3.
+ * Põhipaigutus: <head> (SEO, Open Graph, Consent Mode vaikeväärtus, fondid, favicon),
+ * „Liigu sisu juurde“, päis, <main>, jalus, küpsisebänner ja analüütika sündmused.
  */
 import '@fontsource/sora/latin-600.css';
 import '@fontsource/sora/latin-ext-600.css';
@@ -22,7 +22,7 @@ import heroFont from '@fontsource/sora/files/sora-latin-700-normal.woff2?url';
 import SkipLink from '../components/SkipLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../content/site.et';
+import { site, isTodo } from '../content/site.et';
 
 interface Props {
   title: string;
@@ -32,6 +32,8 @@ interface Props {
 
 const { title, description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = isTodo(site.seo.ogImage) ? undefined : new URL(site.seo.ogImage, site.url).href;
+const consentTexts = JSON.stringify(site.consent);
 ---
 
 <!doctype html>
@@ -39,19 +41,53 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Google Consent Mode v2: vaikimisi kõik keelatud, enne kui midagi muud laaditakse. -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={site.seo.ogLocale} />
+    <meta property="og:site_name" content={site.company.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={heroFont} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
   </head>
-  <body>
+  <body data-consent={consentTexts}>
     <SkipLink />
     <Header />
     <main id="sisu" tabindex="-1">
       <slot />
     </main>
     <Footer />
+    <script>
+      import { initAnalyticsEvents } from '../scripts/analytics';
+      import { initConsent, type ConsentTexts } from '../scripts/consent';
+
+      initAnalyticsEvents();
+      const raw = document.body.dataset.consent;
+      if (raw) initConsent(JSON.parse(raw) as ConsentTexts);
+    </script>
   </body>
 </html>

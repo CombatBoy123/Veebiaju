@@ -13,12 +13,14 @@ import Founders from '../components/sections/Founders.astro';
 import Results from '../components/sections/Results.astro';
 import Faq from '../components/sections/Faq.astro';
 import LeadForm from '../components/sections/LeadForm.astro';
+import JsonLd from '../components/JsonLd.astro';
 import { site } from '../content/site.et';
 
 const { pages } = site;
 ---
 
 <Base title={pages.home.title} description={pages.home.description}>
+  <JsonLd slot="head" />
   <Hero />
   <Problem />
   <Comparison />

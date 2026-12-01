@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .astro/
+.netlify/
 
 # Keskkonnamuutujad (päris väärtused ei lähe git'i)
 .env

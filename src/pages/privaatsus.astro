@@ -1,0 +1,269 @@
+---
+/** Privaatsuspoliitika (/privaatsus) — MUSTAND, vajab juristi ülevaatust. Puuduvad andmed on TODO(asutaja). */
+import Base from '../layouts/Base.astro';
+import { site, isTodo } from '../content/site.et';
+
+const { pages, privacy, company } = site;
+const companyTodos = [company.businessName, company.registryCode].filter(isTodo);
+---
+
+<Base title={pages.privacy.title} description={pages.privacy.description}>
+  <section class="section privacy" data-section="privaatsus" aria-labelledby="privaatsus-title">
+    <div class="container">
+      <p class="privacy__draft" role="note">
+        <strong class="privacy__draft-label">{privacy.draft.label}</strong>
+        <span>{privacy.draft.note}</span>
+      </p>
+      <h1 id="privaatsus-title" class="privacy__title">{privacy.title}</h1>
+      <p class="privacy__updated">
+        {privacy.updatedLabel} <span class:list={{ todo: isTodo(privacy.updated) }}>{privacy.updated}</span>
+      </p>
+
+      <div class="privacy__layout">
+        <nav class="privacy__toc" aria-label={privacy.tocLabel}>
+          <p class="privacy__toc-label">{privacy.tocLabel}</p>
+          <ol class="privacy__toc-list">
+            {
+              privacy.sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`}>{section.title}</a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+
+        <article class="privacy__body">
+          {
+            privacy.sections.map((section) => (
+              <section id={section.id} class="privacy__section" aria-labelledby={`${section.id}-pealkiri`}>
+                <h2 id={`${section.id}-pealkiri`}>{section.title}</h2>
+                {section.controller && (
+                  <p>
+                    {section.controller.lead} {company.name}. {section.controller.addressLabel} {company.address}.
+                  </p>
+                )}
+                {section.controller &&
+                  companyTodos.map((todo) => (
+                    <p>
+                      <span class="todo">{todo}</span>
+                    </p>
+                  ))}
+                {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+                {section.items && (
+                  <ul>
+                    {section.items.map((item) =>
+                      typeof item === 'string' ? (
+                        <li>{item}</li>
+                      ) : (
+                        <li>
+                          <strong>{item.strong}</strong>{' '}
+                          {isTodo(item.text) ? <span class="todo">{item.text}</span> : item.text}
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                )}
+                {section.bullets && (
+                  <ul>
+                    {section.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
+                {section.afterText && <p>{section.afterText}</p>}
+                {section.table && (
+                  <div class="privacy__table" role="region" aria-label={section.table.caption} tabindex="0">
+                    <table>
+                      <caption class="visually-hidden">{section.table.caption}</caption>
+                      <thead>
+                        <tr>
+                          {section.table.headers.map((header) => (
+                            <th scope="col">{header}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.table.rows.map((row) => (
+                          <tr>
+                            {row.map((cell) => (
+                              <td>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {section.linkParagraph && (
+                  <p>
+                    {section.linkParagraph.before}{' '}
+                    <a href={section.linkParagraph.link.href}>{section.linkParagraph.link.label}</a>
+                    {section.linkParagraph.after}
+                  </p>
+                )}
+                {section.todos?.map((todo) => (
+                  <p>
+                    <span class="todo">{todo}</span>
+                  </p>
+                ))}
+                {section.contacts && (
+                  <ul>
+                    {company.contacts.map((contact) => (
+                      <li>
+                        {contact.name}: <a href={`mailto:${contact.email}`}>{contact.email}</a>,{' '}
+                        <a href={`tel:${contact.phoneHref}`}>{contact.phone}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))
+          }
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .privacy__draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-sm);
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-sm);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+    font-size: var(--type-small-size);
+  }
+
+  .privacy__draft-label {
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .privacy__title {
+    margin-top: var(--space-2xl);
+    font-size: var(--type-h2-size);
+  }
+
+  .privacy__updated {
+    margin-top: var(--space-xs);
+    font-size: var(--type-small-size);
+  }
+
+  .privacy__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-xl) var(--space-3xl);
+    margin-top: var(--space-2xl);
+  }
+
+  .privacy__toc {
+    flex: 1 1 var(--col-min);
+    padding: var(--space-lg) var(--space-xl);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .privacy__toc-label {
+    margin-bottom: var(--space-xs);
+    color: var(--violet);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .privacy__toc-list {
+    padding: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--leading-snug);
+    list-style: none;
+  }
+
+  .privacy__toc-list a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    color: var(--body);
+    text-decoration: none;
+  }
+
+  .privacy__toc-list a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .privacy__body {
+    display: grid;
+    flex: 999 1 var(--faq-min);
+    gap: var(--space-2xl);
+    min-width: 0;
+    padding: var(--space-card-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    font-size: var(--type-body-size);
+  }
+
+  .privacy__section h2 {
+    max-width: none;
+    font-size: var(--type-h3-size);
+    font-weight: var(--weight-semibold);
+  }
+
+  .privacy__section > :global(* + *) {
+    margin-top: var(--space-sm);
+  }
+
+  .privacy__section ul {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-left: var(--space-xl);
+  }
+
+  .privacy__section strong {
+    color: var(--ink);
+  }
+
+  .privacy__table {
+    overflow-x: auto;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .privacy__table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--type-small-size);
+    line-height: var(--leading-snug);
+    text-align: left;
+  }
+
+  .privacy__table th,
+  .privacy__table td {
+    padding: var(--space-xs) var(--space-md);
+    border-bottom: var(--border-w) solid var(--border);
+    vertical-align: top;
+  }
+
+  .privacy__table th {
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .privacy__table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+</style>

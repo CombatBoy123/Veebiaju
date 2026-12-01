@@ -1,0 +1,58 @@
+---
+/** 404-leht: noindex, peamine tegevus „Mine avalehele“. */
+import Base from '../layouts/Base.astro';
+import TopBadge from '../components/TopBadge.astro';
+import PrimaryButton from '../components/PrimaryButton.astro';
+import SecondaryLink from '../components/SecondaryLink.astro';
+import { site } from '../content/site.et';
+
+const { pages, notFound } = site;
+---
+
+<Base title={pages.notFound.title} description={pages.notFound.description} noindex>
+  <section class="section not-found" data-section="404" aria-labelledby="nf-title">
+    <div class="container not-found__inner">
+      <TopBadge>{notFound.badge}</TopBadge>
+      <h1 id="nf-title" class="not-found__title">{notFound.title}</h1>
+      <p class="not-found__text">{notFound.text}</p>
+      <div class="not-found__cta">
+        <PrimaryButton href={notFound.cta.href} ctaId={notFound.cta.id}>{notFound.cta.label}</PrimaryButton>
+      </div>
+      <nav class="not-found__links" aria-label={notFound.linksLabel}>
+        {notFound.links.map((link) => <SecondaryLink href={link.href}>{link.label}</SecondaryLink>)}
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .not-found__title {
+    margin-top: var(--space-xl);
+    font-size: var(--type-h2-size);
+  }
+
+  .not-found__text {
+    max-width: var(--measure);
+    margin-top: var(--space-md);
+    font-size: var(--type-lead-size);
+  }
+
+  .not-found__cta {
+    margin-top: var(--space-2xl);
+  }
+
+  .not-found__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--space-xl);
+    margin-top: var(--space-md);
+  }
+</style>

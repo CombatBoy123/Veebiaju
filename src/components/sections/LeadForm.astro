@@ -43,7 +43,16 @@ const { fields } = form;
         </div>
       </div>
 
-      <form class="form" action={form.action} method="post" aria-labelledby="audit-title" data-lead-form>
+      <form
+        class="form"
+        action={form.action}
+        method="post"
+        aria-labelledby="audit-title"
+        data-lead-form
+        data-messages={JSON.stringify(form.errors)}
+        data-budgets={JSON.stringify(fields.budget.options.map((option) => option.value))}
+        data-summary-title={form.errors.summaryTitle}
+      >
         <div class="form__summary" role="alert" tabindex="-1" hidden data-form-summary></div>
 
         <div class="field">
@@ -98,7 +107,8 @@ const { fields } = form;
           <label for="f-tel">
             {fields.phone.label} <span class="field__optional">{fields.phone.optional}</span>
           </label>
-          <input id="f-tel" name="telefon" type="tel" autocomplete="tel" />
+          <input id="f-tel" name="telefon" type="tel" autocomplete="tel" aria-describedby="f-tel-viga" />
+          <p class="field__error" id="f-tel-viga" hidden></p>
         </div>
 
         <div class="visually-hidden" aria-hidden="true">
@@ -115,6 +125,102 @@ const { fields } = form;
     </div>
   </div>
 </section>
+
+<script>
+  // Progressiivne täiendus: kliendipoolne valideerimine, veateated, sündmused. Ilma JS-ita töötab tavaline POST.
+  import { validateLead, type LeadField, type LeadInput, type LeadMessages } from '../../lib/lead';
+  import { track } from '../../scripts/analytics';
+
+  const ids: Record<LeadField, string> = {
+    name: 'f-nimi',
+    email: 'f-epost',
+    website: 'f-veeb',
+    budget: 'f-eelarve',
+    phone: 'f-tel',
+  };
+  const form = document.querySelector<HTMLFormElement>('[data-lead-form]');
+
+  if (form) {
+    const messages = JSON.parse(form.dataset.messages ?? '{}') as LeadMessages;
+    const budgets = JSON.parse(form.dataset.budgets ?? '[]') as string[];
+    const summary = form.querySelector<HTMLElement>('[data-form-summary]');
+    const fieldList = Object.keys(ids) as LeadField[];
+    const control = (field: LeadField) => document.getElementById(ids[field]) as HTMLInputElement | HTMLSelectElement;
+    const errorBox = (field: LeadField) => document.getElementById(`${ids[field]}-viga`);
+    const labelText = (field: LeadField) =>
+      document.querySelector(`label[for="${ids[field]}"]`)?.firstChild?.textContent?.trim() ?? '';
+
+    // Minimaalse täitmisaja kontroll serveris (vähemalt 3 s lehe laadimisest).
+    const startedAt = form.querySelector<HTMLInputElement>('[data-form-ts]');
+    if (startedAt) startedAt.value = String(Date.now());
+    form.noValidate = true;
+
+    let started = false;
+    form.addEventListener('focusin', () => {
+      if (started) return;
+      started = true;
+      track('form_start');
+    });
+
+    form.addEventListener('submit', (event) => {
+      const input: LeadInput = {
+        name: control('name').value.trim(),
+        email: control('email').value.trim(),
+        website: control('website').value.trim(),
+        budget: control('budget').value,
+        phone: control('phone').value.trim(),
+      };
+      const errors = validateLead(input, messages, budgets);
+
+      for (const field of fieldList) {
+        control(field).removeAttribute('aria-invalid');
+        const box = errorBox(field);
+        if (box) {
+          box.hidden = true;
+          box.textContent = '';
+        }
+      }
+
+      if (errors.length === 0) {
+        if (summary) summary.hidden = true;
+        try {
+          sessionStorage.setItem('veebiaju:budget', input.budget);
+        } catch {
+          // sessionStorage pole saadaval — generate_lead jääb saatmata, vorm töötab edasi.
+        }
+        return;
+      }
+
+      event.preventDefault();
+      for (const { field, message } of errors) {
+        control(field).setAttribute('aria-invalid', 'true');
+        const box = errorBox(field);
+        if (box) {
+          box.textContent = message;
+          box.hidden = false;
+        }
+        track('form_error', { field });
+      }
+
+      if (summary) {
+        const title = document.createElement('p');
+        title.textContent = form.dataset.summaryTitle ?? '';
+        const list = document.createElement('ul');
+        for (const { field, message } of errors) {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = `#${ids[field]}`;
+          link.textContent = `${labelText(field)}: ${message}`;
+          item.append(link);
+          list.append(item);
+        }
+        summary.replaceChildren(title, list);
+        summary.hidden = false;
+        summary.focus();
+      }
+    });
+  }
+</script>
 
 <style>
   .audit {
@@ -230,6 +336,23 @@ const { fields } = form;
   .field__error {
     color: var(--ink);
     font-size: var(--type-small-size);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* Veaolek: DESIGN.md-s veavärvi pole, seega tugevam tume ääris ja tekst — uut värvi ei lisata. */
+  .field input[aria-invalid='true'],
+  .field select[aria-invalid='true'] {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 var(--border-w) var(--ink);
+  }
+
+  .form__summary :global(ul) {
+    margin-top: var(--space-xs);
+    padding-left: var(--space-lg);
+  }
+
+  .form__summary :global(a) {
+    color: var(--violet);
   }
 
   .form__privacy {

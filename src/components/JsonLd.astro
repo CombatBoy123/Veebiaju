@@ -1,0 +1,67 @@
+---
+/**
+ * Struktureeritud andmed (JSON-LD): ProfessionalService, Service iga paketi kohta ja FAQPage.
+ * Kõik väärtused tulevad site.et.ts-ist — hinna muutmine seal muudab nii lehte kui JSON-LD-d.
+ */
+import { site } from '../content/site.et';
+
+const orgId = `${site.url}/#organisatsioon`;
+const packages = [...site.pricing.packages, site.pricing.retainer];
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': orgId,
+      name: site.company.name,
+      url: site.url,
+      description: site.pages.home.description,
+      areaServed: 'EE',
+      address: { '@type': 'PostalAddress', addressLocality: site.company.address, addressCountry: 'EE' },
+      founder: site.founders.people.map((person) => ({ '@type': 'Person', name: person.name })),
+      contactPoint: site.company.contacts.map((contact) => ({
+        '@type': 'ContactPoint',
+        name: contact.name,
+        email: contact.email,
+        telephone: contact.phoneHref,
+        contactType: 'sales',
+        areaServed: 'EE',
+        availableLanguage: 'et',
+      })),
+    },
+    ...packages.map((pkg) => ({
+      '@type': 'Service',
+      '@id': `${site.url}/#${pkg.id}`,
+      name: pkg.title,
+      description: pkg.note ?? pkg.points.join(', '),
+      provider: { '@id': orgId },
+      areaServed: 'EE',
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'EUR',
+        priceSpecification: {
+          '@type': pkg.billing === 'monthly' ? 'UnitPriceSpecification' : 'PriceSpecification',
+          minPrice: pkg.price.min,
+          maxPrice: pkg.price.max,
+          priceCurrency: 'EUR',
+          valueAddedTaxIncluded: false,
+          ...(pkg.billing === 'monthly' ? { unitCode: 'MON' } : {}),
+        },
+      },
+    })),
+    {
+      '@type': 'FAQPage',
+      mainEntity: site.faq.items.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    },
+  ],
+};
+
+const json = JSON.stringify(graph).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

@@ -1,0 +1,169 @@
+---
+/** Tänuleht (/aitah): noindex. Laadimisel saadetakse generate_lead koos budget_range'iga (kui tuldi vormist). */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SectionEyebrow from '../components/SectionEyebrow.astro';
+import SecondaryLink from '../components/SecondaryLink.astro';
+import { site, isTodo } from '../content/site.et';
+
+const { pages, thanks } = site;
+---
+
+<Base title={pages.thanks.title} description={pages.thanks.description} noindex>
+  <section class="section thanks" data-section="aitah" aria-labelledby="aitah-title">
+    <div class="container">
+      <div class="thanks__card">
+        <span class="thanks__icon">
+          <Icon name="check" size="xl" strokeWidth={2.5} />
+        </span>
+        <h1 id="aitah-title" class="thanks__title">{thanks.title}</h1>
+        <p class="thanks__lead">{thanks.lead}</p>
+        {
+          isTodo(thanks.responseTime) && (
+            <p class="thanks__todo">
+              <span class="todo">{thanks.responseTime}</span>
+            </p>
+          )
+        }
+        <div class="thanks__next">
+          <SectionEyebrow>{thanks.nextLabel}</SectionEyebrow>
+          <ol class="thanks__steps">
+            {
+              thanks.steps.map((step, index) => (
+                <li class="thanks__step">
+                  <span class="thanks__number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="thanks__actions">
+          <a class="thanks__ghost" href={thanks.guarantee.href} data-cta-id={thanks.guarantee.id}>{thanks.guarantee.label}</a>
+          <SecondaryLink href={thanks.home.href} ctaId={thanks.home.id}>{thanks.home.label}</SecondaryLink>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { track } from '../scripts/analytics';
+
+  const KEY = 'veebiaju:budget';
+  try {
+    const budget = sessionStorage.getItem(KEY);
+    if (budget) {
+      track('generate_lead', { budget_range: budget });
+      sessionStorage.removeItem(KEY);
+    }
+  } catch {
+    // sessionStorage pole saadaval (nt privaatne režiim) — sündmust ei saadeta.
+  }
+</script>
+
+<style>
+  .thanks__card {
+    max-width: var(--heading-max);
+    margin-inline: auto;
+    padding: var(--space-card-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+
+  .thanks__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--play-size);
+    height: var(--play-size);
+    border-radius: var(--radius-pill);
+    background: var(--success-tint);
+    color: var(--success);
+  }
+
+  .thanks__title {
+    margin-top: var(--space-xl);
+    font-size: var(--type-h2-size);
+  }
+
+  .thanks__lead {
+    max-width: var(--measure);
+    margin: var(--space-md) auto 0;
+    font-size: var(--type-lead-size);
+  }
+
+  .thanks__todo {
+    margin-top: var(--space-sm);
+  }
+
+  .thanks__next {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: var(--border-w) solid var(--border);
+    text-align: left;
+  }
+
+  .thanks__steps {
+    display: grid;
+    gap: var(--space-md);
+    padding: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--leading-snug);
+    list-style: none;
+  }
+
+  .thanks__step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+
+  .thanks__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-button);
+    height: var(--icon-button);
+    border-radius: var(--radius-pill);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+    font-family: var(--font-mono);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .thanks__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm) var(--space-xl);
+    margin-top: var(--space-2xl);
+  }
+
+  .thanks__ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--input-height);
+    padding-inline: var(--space-xl);
+    border: var(--border-w-strong) solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .thanks__ghost:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+</style>

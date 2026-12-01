@@ -15,7 +15,7 @@ CRO-büroo Veebiaju koduleht. Ainus äriline eesmärk: Eesti e-poe või B2B-ette
 - Kogu tekst, hinnad, KKK ja ettevõtte andmed on failis `src/content/site.et.ts`; komponentides pole kõvakodeeritud teksti.
 - Oranž ainult peamisel CTA-l, VSL-i esitusnupul, hero lubaduse fraasil ja garantii „+20%“ juures.
 - Astro + TypeScript strict, ilma UI- ja CSS-raamistikuta; interaktiivsus väikeste vanilla-skriptidega.
-- Lubatud sõltuvused: astro, @astrojs/check, typescript 6.x (@astrojs/check ei toeta 7.x), @astrojs/sitemap, @fontsource/{sora,inter,geist-mono}, vanilla-cookieconsent. Muu kohta küsi enne.
+- Lubatud sõltuvused: astro, @astrojs/check, typescript 6.x (@astrojs/check ei toeta 7.x), @astrojs/sitemap, @astrojs/netlify (majutus: Netlify), @fontsource/{sora,inter,geist-mono}, vanilla-cookieconsent. Muu kohta küsi enne.
 - Faktid ainult prompti jaotisest „Äriline sisu“ ja asutajate antud andmetest. Ära leiuta kliente, tsitaate, logosid, hinnanguid ega numbreid.
 - Keelatud: võlts-kiireloomulisus, hüpikaknad, exit-intent, automaatne video, karussellid, tumedad sektsioonid.
 - Enne nõusolekut ei tehta ühtegi kolmanda osapoole päringut (ka fondid ja video mitte).
