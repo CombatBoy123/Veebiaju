@@ -103,7 +103,8 @@ export interface VslContent {
   /** Loomi embed-aadress (https://www.loom.com/embed/…). */
   embedUrl: string;
   title: string;
-  playLabel: string;
+  /** Ekraanilugejale nähtamatu eesliide nupu nimes, nt „Esita video:“ (nimi = eesliide + pealkiri). */
+  playPrefix: string;
   posterNote: string;
   transcriptLabel: string;
   transcript: string;
@@ -395,7 +396,7 @@ export const site: SiteContent = {
     vsl: {
       embedUrl: 'TODO(asutaja): VSL-i Loomi embed-aadress',
       title: 'Kuidas süsteem teie lehel töötab',
-      playLabel: 'Esita video: Kuidas süsteem teie lehel töötab',
+      playPrefix: 'Esita video:',
       posterNote: 'TODO(asutaja): VSL-i kaanepilt ja kestus',
       transcriptLabel: 'Loe video transkriptsiooni',
       transcript: 'TODO(asutaja): VSL-i transkriptsioon',
@@ -770,7 +771,12 @@ export const site: SiteContent = {
     ],
     call: {
       lead: 'Eelistate enne rääkida?',
-      cta: { id: 'book_call', label: 'Broneeri 20-minutiline kõne', href: 'TODO(asutaja): broneerimislink' },
+      // Calendly ajabroneering avaneb popup-aknas alles klõpsul (src/scripts/calendly.ts).
+      cta: {
+        id: 'book_call',
+        label: 'Broneeri 20-minutiline kõne',
+        href: 'TODO(asutaja): Calendly ajabroneeringu link (nt https://calendly.com/veebiaju/20min)',
+      },
     },
     form: {
       action: '/api/lead',
@@ -866,6 +872,10 @@ export const site: SiteContent = {
             text: 'seadme ja brauseri üldandmed, liikumine lehel, klikid ja sessioonide salvestused.',
           },
           { strong: 'Spämmikaitseks:', text: 'vormi täitmise aeg ja varjatud kontrollväli. CAPTCHA-t me ei kasuta.' },
+          {
+            strong: 'Kõne broneerimisel:',
+            text: 'Calendly broneerimisvormi sisestatud andmed (nimi, e-post, valitud aeg) töötleb Calendly. Vorm laaditakse alles teie klõpsul.',
+          },
         ],
         afterText: 'Turundusnõusolekut me vormis ei küsi.',
       },
@@ -897,6 +907,7 @@ export const site: SiteContent = {
             ['Hädavajalik', 'Nõusolekuhaldur', 'Teie küpsisevaliku meelespidamine', 'Õigustatud huvi'],
             ['Analüütika', 'Google Analytics 4', 'Külastuste ja päringute mõõtmine', 'Nõusolek'],
             ['Analüütika', 'Microsoft Clarity', 'Klikikaardid ja sessioonide salvestused', 'Nõusolek'],
+            ['Ajabroneering', 'Calendly', 'Kõne aja broneerimine (laaditakse alles klõpsul)', 'Lepingueelne, teie taotlusel'],
           ],
         },
         todos: ['TODO(asutaja): küpsiste nimed ja säilitusajad'],
@@ -905,7 +916,7 @@ export const site: SiteContent = {
         id: 'edastamine',
         title: '5. Kellele andmeid edastame',
         paragraphs: [
-          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Netlify), päringute töövoog, e-posti teenus, Google (GA4) ja Microsoft (Clarity).',
+          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Netlify), päringute töövoog, e-posti teenus, ajabroneering (Calendly), Google (GA4) ja Microsoft (Clarity).',
         ],
         todos: ['TODO(asutaja): volitatud töötlejate täpne nimekiri, asukohad ja kaitsemeetmed EMP-väliseks edastuseks'],
       },

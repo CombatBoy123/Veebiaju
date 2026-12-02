@@ -35,7 +35,7 @@ const { fields } = form;
                 <span class="todo">{call.cta.href}</span>
               </p>
             ) : (
-              <SecondaryLink href={call.cta.href} ctaId={call.cta.id}>
+              <SecondaryLink href={call.cta.href} ctaId={call.cta.id} data-calendly target="_blank" rel="noopener">
                 {call.cta.label}
               </SecondaryLink>
             )
@@ -130,6 +130,9 @@ const { fields } = form;
   // Progressiivne täiendus: kliendipoolne valideerimine, veateated, sündmused. Ilma JS-ita töötab tavaline POST.
   import { validateLead, type LeadField, type LeadInput, type LeadMessages } from '../../lib/lead';
   import { track } from '../../scripts/analytics';
+  import { initCalendlyLinks } from '../../scripts/calendly';
+
+  initCalendlyLinks();
 
   const ids: Record<LeadField, string> = {
     name: 'f-nimi',
