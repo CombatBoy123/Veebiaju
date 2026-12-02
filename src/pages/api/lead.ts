@@ -79,10 +79,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   if (!LEAD_WEBHOOK_URL) {
     if (import.meta.env.DEV) {
       console.info('[lead] LEAD_WEBHOOK_URL puudub — päring logiti ainult konsooli:', payload);
-    } else {
-      console.warn('[lead] LEAD_WEBHOOK_URL puudub — päringut ei edastatud.');
+      return redirect('/aitah', 303);
     }
-    return redirect('/aitah', 303);
+    // Tootmises ei näidata näilist edu: külastaja näeb veateadet ja kontaktaadresse, päring ei kao märkamatult.
+    console.error('[lead] LEAD_WEBHOOK_URL puudub — päringut ei edastatud.');
+    return failPage();
   }
 
   try {
