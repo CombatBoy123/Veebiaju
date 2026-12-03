@@ -2,12 +2,13 @@
 node_modules/
 dist/
 .astro/
-.netlify/
+.wrangler/
 
 # Keskkonnamuutujad (päris väärtused ei lähe git'i)
 .env
 .env.*
 !.env.example
+.dev.vars*
 
 # Logid ja süsteemifailid
 npm-debug.log*

@@ -1,12 +1,15 @@
 ---
-/** Tänuleht (/aitah): noindex. Kaart ja generate_lead-sündmus tulevad komponendist ThanksCard. */
+/**
+ * Tänuleht (/aitah): noindex. Siia jõuab avalehe vorm ilma JavaScriptita (JS-iga näitab avaleht kinnitust ise).
+ * Tekst: etalon-auditi ja videoülevaate kinnitus (site.b2b.thanks). Kaart ja generate_lead-sündmus: ThanksCard.
+ */
 import Base from '../layouts/Base.astro';
 import ThanksCard from '../components/ThanksCard.astro';
 import { site } from '../content/site.et';
 
-const { pages, thanks } = site;
+const { thanks } = site.b2b;
 ---
 
-<Base title={pages.thanks.title} description={pages.thanks.description} noindex>
+<Base title={thanks.page.title} description={thanks.page.description} noindex>
   <ThanksCard thanks={thanks} />
 </Base>

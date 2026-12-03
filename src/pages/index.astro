@@ -1,36 +1,1205 @@
 ---
-/** Avaleht: sektsioonid täpselt claude-code-prompt.md järjekorras (päis ja jalus tulevad Base-paigutusest). */
-import Base from '../layouts/Base.astro';
-import Hero from '../components/sections/Hero.astro';
-import Problem from '../components/sections/Problem.astro';
-import Comparison from '../components/sections/Comparison.astro';
-import System from '../components/sections/System.astro';
-import DataDriven from '../components/sections/DataDriven.astro';
-import Guarantee from '../components/sections/Guarantee.astro';
-import Fit from '../components/sections/Fit.astro';
-import Pricing from '../components/sections/Pricing.astro';
-import Founders from '../components/sections/Founders.astro';
-import Results from '../components/sections/Results.astro';
-import Faq from '../components/sections/Faq.astro';
-import LeadForm from '../components/sections/LeadForm.astro';
+/**
+ * Avaleht (/): asutajate B2B-disain (message.html), toodud üle üks-ühele — sama märgistus ja klassid.
+ * Stiil: kompileeritud Tailwind failis src/styles/b2b-home.css (allikas ja seaded: design/b2b/), fondid
+ * src/assets/fonts/b2b/ (isehostitud, kolmanda osapoole päringuid pole). Lehe tekst on selles failis;
+ * hinnad (JSON-LD), kontaktid, privaatsuse ja küpsiste tekstid tulevad site.et.ts-ist.
+ * Kontrollimata väited (99,99%, video kestus, OÜ, näidistelefon, Cloudflare) on asutaja otsusel välja jäetud.
+ */
+import type { ComponentProps } from 'astro/types';
+import '../styles/b2b-home.css';
+import fontBody from '../assets/fonts/b2b/plus-jakarta-sans-latin-400-normal.woff2?url';
+import fontHero from '../assets/fonts/b2b/plus-jakarta-sans-latin-800-normal.woff2?url';
 import JsonLd from '../components/JsonLd.astro';
-import { site } from '../content/site.et';
+import { site, isTodo, type CheckItem, type FaqItem } from '../content/site.et';
 
-const { pages } = site;
+type ServiceLd = NonNullable<ComponentProps<typeof JsonLd>['services']>[number];
+
+const { footer } = site;
+const home = site.pages.home;
+const canonical = new URL('/', site.url).href;
+const ogImage = isTodo(site.seo.ogImage) ? undefined : new URL(site.seo.ogImage, site.url).href;
+const consentTexts = JSON.stringify(site.consent);
+const { privacyText, privacyLink, privacyAfter } = site.leadForm.form;
+const contacts = site.company.contacts;
+const year = new Date().getFullYear();
+const sendFailed = `${site.leadForm.serverPages.failLead} ${contacts.map((contact) => contact.email).join(', ')}`;
+
+// KKK — sama tekst lehel ja struktureeritud andmetes (FAQPage).
+const faq: FaqItem[] = [
+  {
+    id: 'kkk-tarne',
+    question: 'Kuidas te suudate kvaliteetse lahenduse tarnida 14 tööpäevaga?',
+    answer:
+      'Spetsialiseerume B2B- ja teenusettevõtetele. Tuginedes Etalon-metoodikale kasutame läbiproovitud CRO-arhitektuuri, et kulutada aeg müügiloogikale ja teostusele, mitte nädalatepikkustele koosolekutele. 14 tööpäeva loendur algab vajalike sisendite ja ligipääsude kättesaamisest.',
+  },
+  {
+    id: 'kkk-kuutasu',
+    question: 'Mida täpselt sisaldab 190 €/kuu püsipakett?',
+    answer:
+      'Igal kuul saate üheleheküljelise tervise- ja päringuraporti (liiklus, päringute arv, konversioonimäär, mobiilne kiirus ja töökindlus), tehnilise halduse/turvalisuse ning kuni 1 tunni väiksemaid sisu- või CTA-muudatusi. Kord kvartalis analüüsime 20–30 kasutajasessiooni, räägime teie müügijuhiga päringute kvaliteedist ja viime sisse 1–2 suure mõjuga CRO-parendust.',
+  },
+  {
+    id: 'kkk-sisuhaldus',
+    question: 'Kas saame lehel tekste, teenuseid ja hindu hiljem ise muuta?',
+    answer:
+      'Jah. Seome iga B2B- ja teenuselehe mugava ning kaasaegse sisuhaldusega (CMS), nii et teie meeskond saab tekste, pilte, teenusekirjeldusi, referentse ja kampaaniaid igal ajal ise uuendada.',
+  },
+  {
+    id: 'kkk-garantii',
+    question: 'Kuidas garantii töötab, kui meil pole täna korralikku GA4 analüütikat?',
+    answer:
+      'Kui varasem 60-päevane baastase on GA4-s olemas (vähemalt 1 500 külastajat või 25 päringut kuus), kehtib otsene +20% konversioonigarantii (0 € kuutasu kuni tulemuseni). Kui varasem mõõtmine puudub, kehtib Sooritus- ja käivitamisgarantii: garanteerime 14 tööpäeva tarne, Core Web Vitals 90+ kiiruse, täisanalüütika ja esimese 60 päeva andmepõhise optimeerimisringi 0 € lisatasuga.',
+  },
+  {
+    id: 'kkk-audit',
+    question: 'Mida sisaldab tasuta etalon-audit ja videoülevaade?',
+    answer:
+      '48 tunni jooksul saadame teile 2–3 suurimat päringuleket teie praegusel veebilehel koos 90–120-sekundilise personaalse videoülevaatega. Kui näete ideedes väärtust ja soovite edasi liikuda, koostame järgmise sammuna ka uue avalehe visuaalse prototüübi.',
+  },
+];
+
+// JSON-LD teenused: täislahendus (ühekordne hind) ja kuutasu; hinnad site.et.ts-ist.
+const pointText = (point: CheckItem) => (typeof point === 'string' ? point : `${point.strong} ${point.text}`);
+const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
+  const list: ServiceLd[] = [];
+  if (pkg.price) {
+    list.push({ id: pkg.id, title: pkg.title, description: pkg.note ?? pkg.points.map(pointText).join(', '), price: pkg.price, billing: 'once' });
+  }
+  if (pkg.monthly) {
+    list.push({ id: pkg.monthly.id, title: pkg.monthly.title, description: pkg.monthly.text, price: pkg.monthly.price, billing: 'monthly' });
+  }
+  return list;
+});
 ---
 
-<Base title={pages.home.title} description={pages.home.description}>
-  <JsonLd slot="head" />
-  <Hero />
-  <Problem />
-  <Comparison />
-  <System />
-  <DataDriven />
-  <Guarantee />
-  <Fit />
-  <Pricing />
-  <Founders />
-  <Results />
-  <Faq />
-  <LeadForm />
-</Base>
+<!doctype html>
+<html lang={site.lang} class="motion-safe:scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Google Consent Mode v2: vaikimisi kõik keelatud, enne kui midagi muud laaditakse. -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+    </script>
+    <title>{home.title}</title>
+    <meta name="description" content={home.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={site.seo.ogLocale} />
+    <meta property="og:site_name" content={site.company.name} />
+    <meta property="og:title" content={home.title} />
+    <meta property="og:description" content={home.description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Eellaaditakse kehateksti (400) ja hero-pealkirja (800) fondilõige. -->
+    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontHero} as="font" type="font/woff2" crossorigin />
+    <JsonLd path="/" services={services} faq={faq} />
+    <style is:global>
+      /* Küpsisebänner disaini värvides (vanilla-cookieconsent CSS-muutujad). */
+      #cc-main {
+        --cc-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --cc-primary-color: #111318;
+        --cc-secondary-color: #4b5563;
+        --cc-btn-primary-bg: #111318;
+        --cc-btn-primary-border-color: #111318;
+        --cc-btn-primary-hover-bg: #000;
+        --cc-btn-primary-hover-border-color: #000;
+        --cc-btn-secondary-bg: #fff;
+        --cc-btn-secondary-color: #111318;
+        --cc-btn-secondary-border-color: #111318;
+        --cc-btn-secondary-hover-bg: #fff4ed;
+        --cc-btn-secondary-hover-border-color: #111318;
+        --cc-btn-border-radius: 0.75rem;
+        --cc-link-color: #111318;
+        --cc-toggle-on-bg: #111318;
+      }
+    </style>
+  </head>
+  <body class="font-sans text-brand-ink antialiased selection:bg-brand-orange/15 selection:text-brand-ink overflow-x-hidden" data-consent={consentTexts}>
+
+
+  <main>
+    <!-- ==================== 1. PÄISETU (HEADERLESS) HERO + LOOM VSL ==================== -->
+    <section class="pt-10 pb-16 sm:pt-14 sm:pb-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto text-center">
+
+        <!-- Keskendatud veebiaju* logo + alamsilt -->
+        <div class="flex flex-col items-center justify-center mb-6 select-none">
+          <div class="inline-flex items-start justify-center" aria-label="veebiaju">
+            <span class="font-extrabold tracking-tight text-brand-orange text-[2.2rem] sm:text-[2.6rem] leading-none">veebi</span><span class="font-serifLogo italic font-extrabold text-brand-orange text-[2.3rem] sm:text-[2.7rem] leading-[0.88] ml-0.5">aju</span>
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-brand-orange -mt-1.5 ml-1 shrink-0" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+              <g transform="translate(32 32)">
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(0)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(45)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(90)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(135)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(180)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(225)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(270)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(315)" />
+                <circle cx="0" cy="0" r="6" />
+              </g>
+            </svg>
+          </div>
+          <p class="mt-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-brand-muted">
+            ANDMEPÕHINE CRO JA DIGIKOGEMUS
+          </p>
+        </div>
+
+        <!-- ICP märgis: ainult B2B ja teenusepakkujad -->
+        <div class="flex justify-center mb-6">
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-orangeTint border border-brand-orange/25 text-xs sm:text-sm font-bold text-brand-orange shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0"></span>
+            Etalon-metoodika &bull; B2B- ja teenusepakkujatele
+          </span>
+        </div>
+
+        <!-- Põhipealkiri -->
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.3rem] font-extrabold tracking-tight text-brand-ink leading-[1.12] max-w-4xl mx-auto">
+          {/* Ühel real: Astro HTML-i tihendus eemaldaks reavahetuse tühiku teksti ja <span>-i vahelt. */}
+          Tõstame teie veebilehe päringute konversiooni vähemalt <span class="text-brand-orange">20% järgmise 60 päevaga</span> — sama reklaamieelarvega.
+        </h1>
+
+        <!-- Alapealkiri -->
+        <p class="mt-6 text-base sm:text-lg text-brand-muted max-w-2xl mx-auto leading-relaxed">
+          Ehitame B2B- ja teenusettevõtetele 14 tööpäevaga kiire, andmepõhise veebikogemuse, mis muudab külastajad kvalifitseeritud päringuteks. Kui mõõdetud eesmärk jääb täitmata, jätkame optimeerimist <strong class="text-brand-ink font-semibold">0 € kuutasuga</strong>.
+        </p>
+
+        <!-- KESKENDATUD 16:9 LOOM VSL VIDEOPLEIER -->
+        <div class="mt-9 sm:mt-11 max-w-3xl mx-auto">
+          <div class="rounded-2xl bg-white border border-brand-border shadow-xl shadow-slate-900/10 overflow-hidden">
+            <!-- Ülemine sildiriba -->
+            <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-brand-ink text-white text-xs sm:text-sm font-semibold">
+              <div class="flex items-center gap-2 truncate">
+                <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0"></span>
+                <span class="truncate">Vaata isiklikku ülevaadet: kuidas me päringuid kasvatame</span>
+              </div>
+            </div>
+
+            <!-- 16:9 Video konteiner -->
+            <div id="vslStage" class="relative w-full aspect-video bg-slate-950 overflow-hidden group">
+              <!-- Eelvaate (thumbnail) kiht -->
+              <div id="vslThumbnail" class="absolute inset-0 cursor-pointer flex items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-[#161922] via-[#111318] to-black">
+                <!-- Analüütika ja jõudluse eelvaade taustal -->
+                <div class="absolute inset-4 sm:inset-7 rounded-xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 flex flex-col justify-between pointer-events-none">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-white/10 text-[11px] font-semibold text-slate-200">
+                        Core Web Vitals 90+
+                      </span>
+                      <span class="px-2.5 py-1 rounded-md bg-brand-orange/20 border border-brand-orange/40 text-[11px] font-bold text-brand-orange">
+                        Siht: +20% päringukonversioon
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-12 gap-3 items-end h-28 sm:h-36 opacity-80">
+                    <div class="col-span-2 bg-white/10 rounded-t-md h-[32%]"></div>
+                    <div class="col-span-2 bg-white/10 rounded-t-md h-[42%]"></div>
+                    <div class="col-span-2 bg-white/15 rounded-t-md h-[52%]"></div>
+                    <div class="col-span-2 bg-brand-orange/40 rounded-t-md h-[68%]"></div>
+                    <div class="col-span-2 bg-brand-orange/75 rounded-t-md h-[84%]"></div>
+                    <div class="col-span-2 bg-brand-orange rounded-t-md h-[100%]"></div>
+                  </div>
+                </div>
+
+                <!-- Pulseeriv oranž mängimisnupp -->
+                <button id="vslPlayBtn" type="button" class="relative z-10 flex flex-col items-center gap-3 rounded-2xl focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                  <span class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-brand-orange hover:bg-brand-orangeHover text-white flex items-center justify-center play-pulse transition-transform group-hover:scale-105">
+                    <svg aria-hidden="true" class="w-9 h-9 sm:w-10 sm:h-10 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                  </span>
+                  <span class="px-4 py-1.5 rounded-full bg-black/75 border border-white/15 text-xs sm:text-sm font-semibold text-white">
+                    Vaata ülevaadet
+                  </span>
+                </button>
+              </div>
+
+              <!-- Interaktiivne demo-ülevaade (kuvatakse klikkides enne oma Loom lingi sisestamist) -->
+              <div id="vslDemoPlayer" class="hidden absolute inset-0 bg-[#111318] text-white p-5 sm:p-8 flex flex-col justify-between text-left">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-orange">
+                    <span class="w-2 h-2 rounded-full bg-brand-orange animate-pulse"></span>
+                    Ülevaade: B2B Etalon-metoodika
+                  </span>
+                  <button id="closeDemoBtn" type="button" class="text-xs text-slate-300 hover:text-white px-3 py-1 rounded-lg bg-white/10">
+                    Sulge
+                  </button>
+                </div>
+
+                <div class="my-auto py-3 max-w-xl mx-auto text-center">
+                  <p id="demoStepBadge" class="text-xs font-semibold text-slate-400 mb-2">Peatükk 1 / 3</p>
+                  <h3 id="demoStepTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-2">
+                    Miks kallis reklaamiliiklus päringuta lahkub?
+                  </h3>
+                  <p id="demoStepText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Enamik B2B- ja teenuselehti kaotab potentsiaalseid kliente uduse väärtuspakkumise, nõrga usaldusstruktuuri ja kohmaka mobiilivormi tõttu. Parandame need kitsaskohad käitumisandmete põhjal.
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+                  <div class="flex gap-1.5">
+                    <button type="button" data-step="0" class="demo-dot relative w-7 h-1.5 rounded-full after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-[''] bg-brand-orange transition-all" aria-label="Peatükk 1"></button>
+                    <button type="button" data-step="1" class="demo-dot relative w-7 h-1.5 rounded-full after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-[''] bg-white/25 transition-all" aria-label="Peatükk 2"></button>
+                    <button type="button" data-step="2" class="demo-dot relative w-7 h-1.5 rounded-full after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-[''] bg-white/25 transition-all" aria-label="Peatükk 3"></button>
+                  </div>
+                  <button id="nextDemoStepBtn" type="button" class="px-4 py-1.5 rounded-lg bg-brand-orange hover:bg-brand-orangeHover text-white text-xs font-bold transition-colors">
+                    Järgmine samm →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Loom iframe konteiner -->
+              <div id="vslIframeWrap" class="hidden absolute inset-0 w-full h-full"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Peamine oranž CTA nupp -->
+        <div class="mt-8 sm:mt-10 flex flex-col items-center">
+          <a href="#audit-form" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-base sm:text-lg shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5">
+            <span>Saa tasuta etalon-audit ja videoülevaade</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <p class="mt-3 text-xs sm:text-sm font-medium text-brand-muted">
+            100% tasuta &bull; Valmib 48h jooksul &bull; Ilma kohustusteta
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 2. BENTO VÄÄRTUSSAMBAD (4 KAARTI) ==================== -->
+    <section class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-orange mb-2">Etalon-metoodika 4 sammast</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-ink">
+            Rohkem kui ilus disain — <span class="font-serifLogo italic font-bold text-brand-orange">kvaliteetsemad</span> päringud
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <!-- Kaart 1: Usaldust loov kliendikogemus -->
+          <div class="rounded-2xl bg-white border border-brand-border p-7 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-brand-orangeTint text-brand-orange flex items-center justify-center mb-5">
+              <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-ink mb-2.5">Sujuv ja usaldust loov klienditeekond</h3>
+            <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+              Kujundame selge väärtuspakkumise ja takistusteta päringuteekonna nii mobiilis kui arvutis. Otsustaja mõistab sekunditega, miks valida just teid — ja jätab päringu või broneerib kohtumise ilma hõõrdumiseta.
+            </p>
+          </div>
+
+          <!-- Kaart 2: Rahvusvaheliste B2B-tippude loogika -->
+          <div class="rounded-2xl bg-white border border-brand-border p-7 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-brand-orangeTint text-brand-orange flex items-center justify-center mb-5">
+              <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-ink mb-2.5">Rahvusvaheliste teenusetippude tõestatud loogika</h3>
+            <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+              Võrdleme teie lehte rahvusvaheliste tipptasemel B2B- ja kõrge tehinguväärtusega teenusepakkujate konversioonistandarditega ning rakendame struktuure, mis maandavad vastuväited juba enne esimest kõnet.
+            </p>
+          </div>
+
+          <!-- Kaart 3: Välkkiire laadimine ja töökindlus -->
+          <div class="rounded-2xl bg-white border border-brand-border p-7 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-brand-orangeTint text-brand-orange flex items-center justify-center mb-5">
+              <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-ink mb-2.5">Välkkiire laadimine ja töökindlus</h3>
+            <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+              Iga lisasekund laadimisajas viib ära maksva reklaamikliki. Ehitame lahendused kaasaegsele pilvetaristule (Core Web Vitals 90+), et leht avaneks mobiilis silmapilkselt ja püsiks alati turvaline.
+            </p>
+          </div>
+
+          <!-- Kaart 4: 14-päevane tarne -->
+          <div class="rounded-2xl bg-white border border-brand-border p-7 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-brand-orangeTint text-brand-orange flex items-center justify-center mb-5">
+              <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-ink mb-2.5">Valmis 14 tööpäevaga, mitte 4 kuuga</h3>
+            <p class="text-sm sm:text-base text-brand-muted leading-relaxed">
+              Keskendume ainult B2B- ja teenusettevõtetele, mistõttu meie protsess on täpselt paigas. Tarnime tervikliku, ise hallatava veebilehe nädalatega — nii hakkab investeering kiiresti uusi päringuid tooma.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. VÕRDLUSSEKTSIOON ==================== -->
+    <section class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-orange mb-2">Selge erinevus</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-ink">
+            Miks B2B CRO-partner, mitte tavaline veebiagentuur?
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Vasak kaart: Tavaline veebiagentuur -->
+          <div class="rounded-2xl bg-white border border-brand-border p-7 sm:p-8 shadow-sm">
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-brand-border">
+              <h3 class="text-lg sm:text-xl font-bold text-brand-ink">Tavaline veebiagentuur</h3>
+              <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center font-bold text-sm">✕</span>
+            </div>
+            <ul class="space-y-4 text-sm sm:text-base text-brand-muted">
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 text-xs font-bold">✕</span>
+                <span>2–4 kuud veniv arendus ja lõputud kooskõlastusringid.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 text-xs font-bold">✕</span>
+                <span>Disain maitse-eelistuste, mitte otsustaja käitumise põhjal.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 text-xs font-bold">✕</span>
+                <span>Analüütika jääb pealiskaudseks — puudub selgus, kus päringud kaovad.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 text-xs font-bold">✕</span>
+                <span>Aeglane tavamajutus ja rasked mallid, mis söövad mobiilikonversiooni.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 text-xs font-bold">✕</span>
+                <span>Vastutus lõpeb lehe üleandmisega — tulemus jääb teie riskiks.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Parem kaart: veebiaju* -->
+          <div class="rounded-2xl bg-white border border-brand-border border-t-4 border-t-brand-orange p-7 sm:p-8 shadow-md">
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-brand-border">
+              <h3 class="text-lg sm:text-xl font-extrabold text-brand-ink">veebiaju* (B2B CRO &amp; digikogemus)</h3>
+              <span class="w-8 h-8 rounded-lg bg-brand-orangeTint text-brand-orange flex items-center justify-center font-bold text-sm">✓</span>
+            </div>
+            <ul class="space-y-4 text-sm sm:text-base text-brand-ink">
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-brand-orangeTint text-brand-orange flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+                <span><strong>14 tööpäevaga valmis</strong> — kiire, struktureeritud teostus ilma venimiseta.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-brand-orangeTint text-brand-orange flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+                <span><strong>Etalon-metoodika</strong> — müügiargumendid ja päringuvoog, mis toovad kvaliteetseid kliente.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-brand-orangeTint text-brand-orange flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+                <span><strong>Täisanalüütika vaikimisi</strong> (GA4 sündmused, klikikaardid, sessioonid ja vormilehtrid).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-brand-orangeTint text-brand-orange flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+                <span><strong>Tippkiirus mobiilis</strong> (Core Web Vitals 90+ ja turvaline pilvetaristu).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-brand-orangeTint text-brand-orange flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+                <span><strong>Mõõdetav garantii &amp; igakuine nähtavus</strong> — seisame oma töö tulemuse taga.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Mikro-CTA võrdluse all -->
+        <div class="mt-9 text-center">
+          <a href="#audit-form" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-brand-ink hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition-colors shadow-sm">
+            <span>Telli tasuta audit ja näe oma lehe kitsaskohti</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 14-PÄEVANE PROTSESS JA PIDEV KASV ==================== -->
+    <section id="kuidas" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-orange mb-2">Selge tegevuskava</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-ink">
+            Ideest toimiva lahenduseni <span class="font-serifLogo italic font-bold text-brand-orange">14 tööpäevaga</span>
+          </h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Samm 1 -->
+          <div class="rounded-2xl bg-white border border-brand-border p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-xl bg-brand-orange text-white font-extrabold text-sm flex items-center justify-center">01</span>
+              <span class="text-xs font-bold text-brand-orange bg-brand-orangeTint px-2.5 py-1 rounded-md">Päevad 1–3</span>
+            </div>
+            <h3 class="text-base font-extrabold text-brand-ink mb-2">Ärianalüüs &amp; etalon-võrdlus</h3>
+            <p class="text-sm text-brand-muted leading-relaxed">
+              60-min strateegiasessioon, kõrgeima marginaaliga teenuste ja klientide vastuväidete kaardistamine ning päringulehtri struktuur.
+            </p>
+          </div>
+
+          <!-- Samm 2 -->
+          <div class="rounded-2xl bg-white border border-brand-border p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-xl bg-brand-orange text-white font-extrabold text-sm flex items-center justify-center">02</span>
+              <span class="text-xs font-bold text-brand-orange bg-brand-orangeTint px-2.5 py-1 rounded-md">Päevad 4–9</span>
+            </div>
+            <h3 class="text-base font-extrabold text-brand-ink mb-2">Arhitektuur &amp; arendus</h3>
+            <p class="text-sm text-brand-muted leading-relaxed">
+              Ehitame uue, mobiilikeskse veebikogemuse, ühendame mugava sisuhalduse (CMS) ning seadistame päringuvormid ja CRM-liidestused.
+            </p>
+          </div>
+
+          <!-- Samm 3 -->
+          <div class="rounded-2xl bg-white border border-brand-border p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-xl bg-brand-orange text-white font-extrabold text-sm flex items-center justify-center">03</span>
+              <span class="text-xs font-bold text-brand-orange bg-brand-orangeTint px-2.5 py-1 rounded-md">Päevad 10–12</span>
+            </div>
+            <h3 class="text-base font-extrabold text-brand-ink mb-2">Kiirus, SEO &amp; analüütika</h3>
+            <p class="text-sm text-brand-muted leading-relaxed">
+              Seadistame turvalise pilvetaristu, 301-suunamised, tehnilise SEO, Core Web Vitals 90+ jõudluse, GA4 ja käitumisanalüütika.
+            </p>
+          </div>
+
+          <!-- Samm 4 -->
+          <div class="rounded-2xl bg-white border border-brand-border border-t-4 border-t-brand-orange p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-xl bg-brand-ink text-white font-extrabold text-sm flex items-center justify-center">04</span>
+              <span class="text-xs font-bold text-brand-ink bg-slate-100 px-2.5 py-1 rounded-md">Päevad 13–14+</span>
+            </div>
+            <h3 class="text-base font-extrabold text-brand-ink mb-2">Avaldamine &amp; jätkuv kasv</h3>
+            <p class="text-sm text-brand-muted leading-relaxed">
+              Fikseerime baastaseme, koolitame tiimi ning alustame igakuiste terviseraportite ja kvartalipõhiste CRO-parendustega.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. INTERAKTIIVNE B2B & TEENUSTE ROI KALKULAATOR ==================== -->
+    <section class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-orange mb-2">Reaalajas B2B-arvutus</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-ink">
+            Kui palju lisakäivet toob <span class="font-serifLogo italic font-bold text-brand-orange">parem päringukonversioon?</span>
+          </h2>
+        </div>
+
+        <div class="rounded-3xl bg-white border border-brand-border shadow-lg overflow-hidden grid lg:grid-cols-12">
+          <!-- Vasak pool: 5 B2B liugurit -->
+          <div class="lg:col-span-7 p-6 sm:p-9 space-y-6 border-b lg:border-b-0 lg:border-r border-brand-border">
+            <!-- 1. Külastajad -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="calcVisitors" class="text-sm font-bold text-brand-ink">Igakuine külastajate arv</label>
+                <span id="calcVisitorsOut" class="px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-extrabold text-brand-ink">2 500</span>
+              </div>
+              <input id="calcVisitors" type="range" min="500" max="25000" step="250" value="2500" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>500</span>
+                <span>25 000</span>
+              </div>
+            </div>
+
+            <!-- 2. Praegune päringute konversioonimäär -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="calcCr" class="text-sm font-bold text-brand-ink">Praegune päringute konversioonimäär (%)</label>
+                <span id="calcCrOut" class="px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-extrabold text-brand-ink">2,0%</span>
+              </div>
+              <input id="calcCr" type="range" min="0.5" max="8.0" step="0.1" value="2.0" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>0,5%</span>
+                <span>8,0%</span>
+              </div>
+            </div>
+
+            <!-- 3. Päringute sulgemismäär müügiks -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="calcClose" class="text-sm font-bold text-brand-ink">Päringute sulgemismäär müügiks (%)</label>
+                <span id="calcCloseOut" class="px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-extrabold text-brand-ink">30%</span>
+              </div>
+              <input id="calcClose" type="range" min="10" max="80" step="5" value="30" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>10%</span>
+                <span>80%</span>
+              </div>
+            </div>
+
+            <!-- 4. Keskmise kliendi / projekti väärtus -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="calcDeal" class="text-sm font-bold text-brand-ink">Keskmise kliendi või teenuse väärtus (€)</label>
+                <span id="calcDealOut" class="px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-extrabold text-brand-ink">1 500 €</span>
+              </div>
+              <input id="calcDeal" type="range" min="200" max="15000" step="100" value="1500" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>200 €</span>
+                <span>15 000 €</span>
+              </div>
+            </div>
+
+            <!-- 5. Oodatav konversiooni kasv -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <label for="calcLift" class="text-sm font-bold text-brand-ink">Oodatav konversiooni kasv (%)</label>
+                  <span class="px-2 py-0.5 rounded-full bg-brand-orangeTint text-brand-orange text-[11px] font-bold">
+                    Siht alates +20%
+                  </span>
+                </div>
+                <span id="calcLiftOut" class="px-2.5 py-1 rounded-lg bg-brand-orangeTint text-sm font-extrabold text-brand-orange">+25%</span>
+              </div>
+              <input id="calcLift" type="range" min="20" max="60" step="5" value="25" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>+20%</span>
+                <span>+60%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parem pool: Reaalajas tulemuste paneel -->
+          <div class="lg:col-span-5 p-6 sm:p-9 bg-slate-50/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <p class="text-xs font-bold uppercase tracking-wider text-brand-muted">Prognoositav mõju</p>
+                <span class="px-2.5 py-1 rounded-full bg-brand-ink text-white text-[11px] font-bold">
+                  0 € lisakulu reklaamidele
+                </span>
+              </div>
+
+              <!-- Päringud kuus -->
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div class="rounded-xl bg-white border border-brand-border p-4">
+                  <p class="text-xs font-semibold text-brand-muted">Päringuid täna</p>
+                  <p id="outCurrentLeads" class="text-lg font-extrabold text-brand-ink mt-0.5">50 / kuu</p>
+                </div>
+                <div class="rounded-xl bg-white border border-brand-orange/30 p-4">
+                  <p class="text-xs font-semibold text-brand-muted">Lisapäringud</p>
+                  <p id="outExtraLeads" class="text-lg font-extrabold text-brand-orange mt-0.5">+13 / kuu</p>
+                </div>
+              </div>
+
+              <!-- Praegune kuukäive veebist -->
+              <div class="rounded-xl bg-white border border-brand-border p-4 mb-3">
+                <p class="text-xs font-semibold text-brand-muted">Praegune hinnanguline kuukäive veebist</p>
+                <p id="outCurrentRev" class="text-xl font-extrabold text-brand-ink mt-0.5">22 500 €</p>
+              </div>
+
+              <!-- Prognoositav lisakäive kuus ja aastas -->
+              <div class="rounded-2xl bg-brand-orangeTint border border-brand-orange/25 p-5 space-y-4">
+                <div>
+                  <p class="text-xs font-semibold text-brand-muted">Lisakäive kuus</p>
+                  <p id="outMonthlyGain" class="text-3xl font-extrabold text-brand-orange tracking-tight mt-0.5">+5 625 €</p>
+                </div>
+                <div class="pt-3 border-t border-brand-orange/15">
+                  <p class="text-xs font-semibold text-brand-muted">Lisakäive aastas</p>
+                  <p id="outAnnualGain" class="text-2xl font-extrabold text-brand-ink mt-0.5">+67 500 €</p>
+                </div>
+              </div>
+            </div>
+
+            <a href="#audit-form" class="mt-6 w-full inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-sm transition-colors shadow-sm">
+              Saa tasuta etalon-audit ja videoülevaade →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. KAHE TASANDI B2B GARANTII ==================== -->
+    <section id="garantii" class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="rounded-3xl bg-brand-ink text-white p-8 sm:p-11 shadow-xl">
+          <div class="flex items-start gap-4 mb-7">
+            <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-brand-orange/15 border border-brand-orange/40 text-brand-orange flex items-center justify-center shrink-0 p-3">
+              <svg aria-hidden="true" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-orange text-white text-xs font-bold uppercase tracking-wider mb-2.5">
+                Aus ja mõõdetav garantii
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                Seisame oma tulemuste taga — olenemata sellest, kas teil on täna analüütika korras või alustame nullist.
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-5">
+            <!-- Garantii tase 1 -->
+            <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-6">
+              <p class="text-xs font-bold uppercase tracking-wider text-brand-orange mb-2">
+                1. +20% Tulemusgarantii (60 päeva)
+              </p>
+              <h3 class="text-lg font-extrabold text-white mb-2">
+                Kui konversioon ei tõuse 20%, peatame kuutasu.
+              </h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Kehtib ettevõtetele, kellel on usaldusväärne GA4 baastase ja vähemalt 1 500 külastajat või 25 päringut kuus. Kui 60 päevaga ei kasva päringute konversioonimäär vähemalt 20% (samaväärse liikluse juures), optimeerime lehte <strong class="text-white">0 € kuutasuga</strong> kuni eesmärgi täitmiseni (kuni 90-päevase lisaperioodi jooksul).
+              </p>
+            </div>
+
+            <!-- Garantii tase 2 -->
+            <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-6">
+              <p class="text-xs font-bold uppercase tracking-wider text-brand-orange mb-2">
+                2. Sooritus- ja käivitamisgarantii
+              </p>
+              <h3 class="text-lg font-extrabold text-white mb-2">
+                Varasem GA4 puudub või liiklus on väiksem?
+              </h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Garanteerime <strong class="text-white">14 tööpäevaga tarne</strong> (alates sisendite laekumisest), mobiilse kiiruse <strong class="text-white">Core Web Vitals 90+</strong>, täisanalüütika seadistuse ning <strong class="text-white">esimese 60 päeva andmepõhise optimeerimisringi 0 € lisatasuga</strong>, kui leht ei saavuta kokkulepitud mikrokonversioonide sihti.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. KOOSTÖÖMUDELID (TÄISLAHENDUS + PAINDLIK PAKKUMINE) ==================== -->
+    <section id="hinnad" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-orange mb-2">Läbipaistev koostöö</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-ink">
+            Selge pakett või <span class="font-serifLogo italic font-bold text-brand-orange">sinu ärile sobiv</span> rätseplahendus
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Mudel 1: Täislahendus + uuendatud 190 €/kuu pakett -->
+          <div class="rounded-2xl bg-white border-2 border-brand-orange p-7 sm:p-9 shadow-md flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-orange text-white text-xs font-bold mb-4">
+                Põhipakett B2B- ja teenusettevõtetele
+              </span>
+              <h3 class="text-2xl font-extrabold text-brand-ink">Täislahendus &amp; Kasvuhaldus</h3>
+              <div class="mt-5 pb-5 border-b border-brand-border">
+                <div class="text-3xl font-extrabold text-brand-ink">3 000 – 5 000 € <span class="text-xs font-medium text-brand-muted">ühekordne + km</span></div>
+                <p class="text-sm font-bold text-brand-orange mt-1.5">+ 190 € / kuu — igakuine raport, haldus &amp; kvartali CRO</p>
+              </div>
+              <ul class="mt-6 space-y-3 text-sm text-brand-ink">
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> <span><strong>14 tööpäevaga valmis</strong> B2B/teenuse veebileht + mugav CMS</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> <span>Tippkiirus (Core Web Vitals 90+), turvaline pilvetaristu ja tehniline SEO</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> <span>Täisanalüütika (GA4 päringusündmused, klikikaardid, sessioonid, Consent Mode v2)</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> <span><strong>190 €/kuu sisaldab:</strong> igakuist 1-lk tervise- ja päringuraportit, kuni 1h väikemuudatusi kuus, töökindluse monitooringut ja kord kvartalis süva-CRO optimeerimisringi</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> <span>60 päeva tulemus- või sooritusgarantii</span></li>
+              </ul>
+            </div>
+            <a href="#audit-form" class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-bold text-sm transition-colors shadow-sm">
+              Alusta tasuta etalon-auditiga →
+            </a>
+          </div>
+
+          <!-- Mudel 2: Paindlik & isikustatud pakkumine -->
+          <div class="rounded-2xl bg-white border border-brand-border p-7 sm:p-9 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-brand-ink text-xs font-bold mb-4">
+                Paindlik koostöö
+              </span>
+              <h3 class="text-2xl font-extrabold text-brand-ink">Isikustatud pakkumine sinu ärile</h3>
+              <div class="mt-5 pb-5 border-b border-brand-border">
+                <div class="text-3xl font-extrabold text-brand-ink">Rätseplahendus</div>
+                <p class="text-sm font-semibold text-brand-muted mt-1.5">Skoop, ajakava ja hinnastus vastavalt teie tegelikule vajadusele</p>
+              </div>
+              <p class="mt-5 text-sm sm:text-base text-brand-muted leading-relaxed">
+                Oleme paindlikud — iga teenusäri on erinev. Kui te ei vaja täielikku uut veebilehte, vaid näiteks teravat kampaania maandumislehte, erikalkulaatorit, mitmekeelset lahendust või teistsugust koostöömudelit, kontakteeruge meiega ja koostame pakkumise, mis sobib just teie ärile.
+              </p>
+              <ul class="mt-5 space-y-2.5 text-sm text-brand-ink">
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> Kõrge konversiooniga reklaami-maandumislehed (Google Ads / Meta)</li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> Interaktiivsed hinnakalkulaatorid, broneerimissüsteemid ja CRM-liidestused</li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold">✓</span> Paindlik maksegraafik ja skoop vastavalt ettevõtte kasvuetapile</li>
+              </ul>
+            </div>
+            <a href="#audit-form" class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-brand-ink hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+              Võta ühendust ja küsi isikustatud pakkumist →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. KORDUMA KIPPUVAD KÜSIMUSED ==================== -->
+    <section id="kkk" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-orange mb-2">Selged vastused</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-brand-ink">
+            Korduma kippuvad küsimused
+          </h2>
+        </div>
+
+        <div class="space-y-3" id="faqList">
+          {
+            faq.map((item, index) => (
+              <div class="faq-item rounded-2xl bg-white border border-brand-border overflow-hidden shadow-sm">
+                <button type="button" aria-expanded="false" aria-controls={`faq-panel-${index + 1}`} class="faq-btn w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left font-bold text-brand-ink hover:bg-slate-50/70 transition-colors">
+                  <span>{item.question}</span>
+                  <svg aria-hidden="true" class="faq-chevron w-5 h-5 text-brand-orange shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id={`faq-panel-${index + 1}`} class="faq-body hidden px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-brand-muted leading-relaxed">
+                  {item.answer}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. AUDITI JA PAKKUMISE PÄRINGUVORM ==================== -->
+    <section id="audit-form" class="pt-14 pb-12 sm:pt-20 sm:pb-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mx-auto">
+        <div class="rounded-3xl bg-white border border-brand-border shadow-xl p-7 sm:p-11">
+          <div class="text-center mb-8">
+            <span class="inline-block px-3 py-1 rounded-full bg-brand-orangeTint text-brand-orange text-xs font-bold mb-3">
+              100% tasuta &bull; Valmib 48h jooksul
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-ink">
+              Telli tasuta etalon-audit või küsi isikustatud pakkumist
+            </h2>
+            <p class="mt-3 text-sm sm:text-base text-brand-muted leading-relaxed">
+              Näitame 90-sekundilises personaalses videos, kus teie veebileht täna päringuid kaotab ja kuidas sama reklaamieelarvega rohkem kliente saada.
+            </p>
+          </div>
+
+          <!-- Vorm saadab päringu Workerile /api/lead (src/pages/api/lead.ts) → n8n webhook. Töötab ka ilma JavaScriptita. -->
+          <form id="auditRequestForm" action="/api/lead" method="post" class="space-y-4" novalidate>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="fName" class="block text-xs font-bold uppercase tracking-wider text-brand-ink mb-1.5">Nimi *</label>
+                <input id="fName" name="nimi" type="text" autocomplete="name" required placeholder="Kalle Kask" class="w-full px-4 py-3 rounded-xl border border-brand-border text-sm text-brand-ink placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
+              </div>
+              <div>
+                <label for="fEmail" class="block text-xs font-bold uppercase tracking-wider text-brand-ink mb-1.5">Töö e-post *</label>
+                <input id="fEmail" name="email" type="email" autocomplete="email" required placeholder="kalle@ettevote.ee" class="w-full px-4 py-3 rounded-xl border border-brand-border text-sm text-brand-ink placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="fUrl" class="block text-xs font-bold uppercase tracking-wider text-brand-ink mb-1.5">Veebilehe URL *</label>
+                <input id="fUrl" name="veebileht" type="text" autocomplete="url" required placeholder="www.ettevote.ee" class="w-full px-4 py-3 rounded-xl border border-brand-border text-sm text-brand-ink placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
+              </div>
+              <div>
+                <label for="fIndustry" class="block text-xs font-bold uppercase tracking-wider text-brand-ink mb-1.5">Valdkond</label>
+                <select id="fIndustry" name="valdkond" class="w-full px-4 py-3 rounded-xl border border-brand-border bg-white text-sm text-brand-ink focus:outline-none focus:border-brand-orange">
+                  <option value="Erakliinik / Meditsiin">Erakliinik / Hambaravi / Meditsiin</option>
+                  <option value="Ehitus / Energia">Ehitus / Soojuspumbad / Päikesepargid</option>
+                  <option value="Kinnisvara">Kinnisvaraarendus</option>
+                  <option value="B2B-äriteenused">B2B-äriteenused / Konsultatsioon / IT</option>
+                  <option value="Tootmine / Eksport">Tootmine / Eksportiv B2B</option>
+                  <option value="Muu teenusettevõte">Muu teenusettevõte</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="fAdSpend" class="block text-xs font-bold uppercase tracking-wider text-brand-ink mb-1.5">Igakuine reklaamieelarve (Google / Meta) <span class="text-slate-500 font-normal normal-case">(valikuline)</span></label>
+              <select id="fAdSpend" name="reklaamieelarve" class="w-full px-4 py-3 rounded-xl border border-brand-border bg-white text-sm text-brand-ink focus:outline-none focus:border-brand-orange">
+                <option value="Ei avalda">Vali vahemik...</option>
+                <option value="Alla 500 €">Alla 500 € / kuu (või orgaaniline liiklus)</option>
+                <option value="500 – 2 000 €">500 – 2 000 € / kuu</option>
+                <option value="2 000 – 5 000 €">2 000 – 5 000 € / kuu</option>
+                <option value="Üle 5 000 €">Üle 5 000 € / kuu</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fGoal" class="block text-xs font-bold uppercase tracking-wider text-brand-ink mb-1.5">Peamine eesmärk või soov <span class="text-slate-500 font-normal normal-case">(valikuline)</span></label>
+              <textarea id="fGoal" name="eesmark" rows="2" placeholder="Nt soovime rohkem kvalifitseeritud B2B-päringuid, uut kampaania maandumislehte või isikustatud pakkumist..." class="w-full px-4 py-3 rounded-xl border border-brand-border text-sm text-brand-ink placeholder-slate-500 focus:outline-none focus:border-brand-orange resize-none"></textarea>
+            </div>
+
+            <!-- Spämmikaitse: inimene seda välja ei näe; ts = vormi avamise aeg -->
+            <div class="sr-only" aria-hidden="true">
+              <label for="fFirma">Jäta see väli tühjaks</label>
+              <input id="fFirma" name="firma" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="ts" value="" />
+
+            <p id="formError" role="alert" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5"></p>
+
+            <button type="submit" class="w-full py-4 px-6 rounded-xl bg-brand-orange hover:bg-brand-orangeHover text-white font-extrabold text-base shadow-lg shadow-orange-500/20 transition-all disabled:opacity-60 disabled:cursor-wait">
+              Saa tasuta etalon-audit ja videoülevaade →
+            </button>
+
+            <p class="text-xs text-brand-muted text-center leading-relaxed">
+              {privacyText} <a href={privacyLink.href} class="underline hover:text-brand-orange">{privacyLink.label}</a>{privacyAfter}
+            </p>
+          </form>
+
+          <!-- Kinnitusteade pärast vormi esitamist -->
+          <div id="formSuccessBox" class="hidden text-center py-6 space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-orangeTint text-brand-orange flex items-center justify-center">
+              <svg aria-hidden="true" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="text-2xl font-extrabold text-brand-ink">Päring on vastu võetud!</h3>
+            <p class="text-sm sm:text-base text-brand-muted max-w-md mx-auto leading-relaxed">
+              Aitäh, <strong id="confName" class="text-brand-ink"></strong>! Vaatame lehe <strong id="confUrl" class="text-brand-orange"></strong> üle ning saadame 48 tunni jooksul aadressile <strong id="confEmail" class="text-brand-ink"></strong> teie etalon-auditi ja personaalse videoülevaate.
+            </p>
+            <button id="newRequestBtn" type="button" class="inline-flex items-center text-xs font-semibold text-brand-muted hover:text-brand-orange underline pt-2">
+              Saada uus päring
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 10. MINIMAALNE JALUS ==================== -->
+  <footer class="relative pt-10 pb-7 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent via-white/90 to-brand-orangeTint/70">
+    <div class="max-w-5xl mx-auto">
+      <div class="h-px w-full bg-gradient-to-r from-transparent via-brand-orange/30 to-transparent mb-6"></div>
+
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+        <!-- Vasak: logo + ettevõte -->
+        <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+          <a href="/" class="inline-flex items-start select-none hover:opacity-90 transition-opacity" aria-label="veebiaju">
+            <span class="font-extrabold tracking-tight text-brand-orange text-lg leading-none">veebi</span><span class="font-serifLogo italic font-extrabold text-brand-orange text-[1.22rem] leading-[0.88] ml-0.5">aju</span>
+            <svg class="w-3.5 h-3.5 text-brand-orange -mt-1 ml-0.5 shrink-0" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+              <g transform="translate(32 32)">
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(0)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(45)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(90)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(135)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(180)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(225)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(270)" />
+                <rect x="-4.5" y="-26" width="9" height="20" rx="4.5" transform="rotate(315)" />
+                <circle cx="0" cy="0" r="6" />
+              </g>
+            </svg>
+          </a>
+          <span class="hidden sm:inline text-slate-300" aria-hidden="true">|</span>
+          <span class="text-xs text-brand-muted font-medium">
+            {site.company.name} &bull; B2B &amp; teenusettevõtete CRO
+          </span>
+        </div>
+
+        <!-- Parem: Kontaktid + autoriõigus -->
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-brand-muted">
+          {
+            contacts.map((contact) => (
+              <>
+                <a href={`mailto:${contact.email}`} class="inline-flex items-center gap-1.5 font-medium text-brand-ink hover:text-brand-orange transition-colors">
+                  <svg class="w-3.5 h-3.5 text-brand-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span>{contact.email}</span>
+                </a>
+                <a href={`tel:${contact.phoneHref}`} class="inline-flex items-center gap-1.5 font-medium text-brand-ink hover:text-brand-orange transition-colors">
+                  <svg class="w-3.5 h-3.5 text-brand-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  <span>{contact.phone}</span>
+                </a>
+              </>
+            ))
+          }
+          <a href={footer.privacy.href} class="font-medium text-brand-ink hover:text-brand-orange transition-colors">{footer.privacy.label}</a>
+          <button type="button" data-cc="show-preferencesModal" class="font-medium text-brand-ink hover:text-brand-orange transition-colors">{footer.cookieSettings}</button>
+          <span class="hidden sm:inline text-slate-300" aria-hidden="true">&bull;</span>
+          <span class="text-slate-600">&copy; {year} {site.company.name}</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+    <script>
+      import { initAnalyticsEvents } from '../scripts/analytics';
+      import { initConsent, type ConsentTexts } from '../scripts/consent';
+
+      initAnalyticsEvents();
+      const raw = document.body.dataset.consent;
+      if (raw) initConsent(JSON.parse(raw) as ConsentTexts);
+    </script>
+
+    <!-- Lehe interaktsioonid (video, kalkulaator, KKK, vorm) — asutaja prototüübist muutmata kujul. -->
+    <script is:inline define:vars={{ sendFailed }}>
+    document.addEventListener('DOMContentLoaded', () => {
+      // -----------------------------------------------------------
+      // 1. LOOM VSL MÄNGIJA
+      // -----------------------------------------------------------
+      // TODO(asutaja): kleebi siia Loomi share-link, nt 'https://www.loom.com/share/abc123'.
+      // Tühjana avab mängimisnupp 3-peatükilise demo-ülevaate. Loom laaditakse alles nupuvajutusel.
+      const LOOM_SHARE_URL = '';
+      const loomId = LOOM_SHARE_URL.match(/^https:\/\/(?:www\.)?loom\.com\/share\/([a-zA-Z0-9]+)/)?.[1];
+      const loomEmbedUrl = loomId ? `https://www.loom.com/embed/${loomId}` : null;
+
+      const vslThumbnail = document.getElementById('vslThumbnail');
+      const vslPlayBtn = document.getElementById('vslPlayBtn');
+      const vslDemoPlayer = document.getElementById('vslDemoPlayer');
+      const vslIframeWrap = document.getElementById('vslIframeWrap');
+      const closeDemoBtn = document.getElementById('closeDemoBtn');
+      const nextDemoStepBtn = document.getElementById('nextDemoStepBtn');
+      const demoStepBadge = document.getElementById('demoStepBadge');
+      const demoStepTitle = document.getElementById('demoStepTitle');
+      const demoStepText = document.getElementById('demoStepText');
+      const demoDots = document.querySelectorAll('.demo-dot');
+
+      const demoSteps = [
+        {
+          badge: 'Peatükk 1 / 3',
+          title: 'Miks kallis reklaamiliiklus päringuta lahkub?',
+          text: 'Enamik B2B- ja teenuselehti kaotab potentsiaalseid kliente uduse väärtuspakkumise, nõrga usaldusstruktuuri ja kohmaka mobiilivormi tõttu. Parandame need kitsaskohad käitumisandmete põhjal.'
+        },
+        {
+          badge: 'Peatükk 2 / 3',
+          title: 'B2B Etalon-metoodika ja 14-päevane teostus',
+          text: 'Rakendame rahvusvaheliste tippteenusepakkujate müügistruktuurid, ehitame 14 tööpäevaga kiire ning ise hallatava veebilehe ja lisame täisanalüütika koos vormi- ja CRM-liidestustega.'
+        },
+        {
+          badge: 'Peatükk 3 / 3',
+          title: 'Mõõdetav garantii ja igakuine nähtavus',
+          text: 'Olemasoleva baastaseme puhul garanteerime 60 päevaga vähemalt +20% päringukonversiooni kasvu (või 0 € kuutasu kuni eesmärgini) ning anname igal kuul selge tervise- ja päringuraporti.'
+        }
+      ];
+
+      let currentDemoIdx = 0;
+
+      const renderDemoStep = (idx) => {
+        currentDemoIdx = idx;
+        const step = demoSteps[idx];
+        demoStepBadge.textContent = step.badge;
+        demoStepTitle.textContent = step.title;
+        demoStepText.textContent = step.text;
+        nextDemoStepBtn.textContent = idx === demoSteps.length - 1 ? 'Telli tasuta audit →' : 'Järgmine samm →';
+        demoDots.forEach((dot, i) => {
+          dot.classList.toggle('bg-brand-orange', i === idx);
+          dot.classList.toggle('bg-white/25', i !== idx);
+        });
+      };
+
+      const showLoomVideo = () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = loomEmbedUrl;
+        iframe.title = 'veebiaju* videoülevaade';
+        iframe.allowFullscreen = true;
+        iframe.className = 'w-full h-full';
+        vslIframeWrap.replaceChildren(iframe);
+        vslThumbnail.classList.add('hidden');
+        vslIframeWrap.classList.remove('hidden');
+      };
+
+      vslPlayBtn.addEventListener('click', () => {
+        if (loomEmbedUrl) {
+          showLoomVideo();
+          return;
+        }
+        vslThumbnail.classList.add('hidden');
+        vslDemoPlayer.classList.remove('hidden');
+        renderDemoStep(0);
+      });
+
+      // Kogu eelvaade on klikitav (osuti näitab seda); klaviatuuril jääb fookuspunktiks nupp.
+      vslThumbnail.addEventListener('click', (e) => {
+        if (!e.target.closest('#vslPlayBtn')) vslPlayBtn.click();
+      });
+
+      closeDemoBtn.addEventListener('click', () => {
+        vslDemoPlayer.classList.add('hidden');
+        vslThumbnail.classList.remove('hidden');
+      });
+
+      nextDemoStepBtn.addEventListener('click', () => {
+        if (currentDemoIdx < demoSteps.length - 1) {
+          renderDemoStep(currentDemoIdx + 1);
+        } else {
+          document.getElementById('audit-form').scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+
+      demoDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          renderDemoStep(Number(dot.dataset.step));
+        });
+      });
+
+
+      // -----------------------------------------------------------
+      // 2. INTERAKTIIVNE B2B & TEENUSTE ROI KALKULAATOR
+      // -----------------------------------------------------------
+      const calcVisitors = document.getElementById('calcVisitors');
+      const calcCr = document.getElementById('calcCr');
+      const calcClose = document.getElementById('calcClose');
+      const calcDeal = document.getElementById('calcDeal');
+      const calcLift = document.getElementById('calcLift');
+
+      const calcVisitorsOut = document.getElementById('calcVisitorsOut');
+      const calcCrOut = document.getElementById('calcCrOut');
+      const calcCloseOut = document.getElementById('calcCloseOut');
+      const calcDealOut = document.getElementById('calcDealOut');
+      const calcLiftOut = document.getElementById('calcLiftOut');
+
+      const outCurrentLeads = document.getElementById('outCurrentLeads');
+      const outExtraLeads = document.getElementById('outExtraLeads');
+      const outCurrentRev = document.getElementById('outCurrentRev');
+      const outMonthlyGain = document.getElementById('outMonthlyGain');
+      const outAnnualGain = document.getElementById('outAnnualGain');
+
+      const fmtNum = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+      const updateCalculator = () => {
+        const visitors = Number(calcVisitors.value);
+        const cr = Number(calcCr.value);
+        const closeRate = Number(calcClose.value);
+        const deal = Number(calcDeal.value);
+        const lift = Number(calcLift.value);
+
+        calcVisitorsOut.textContent = fmtNum(visitors);
+        calcCrOut.textContent = cr.toFixed(1).replace('.', ',') + '%';
+        calcCloseOut.textContent = closeRate + '%';
+        calcDealOut.textContent = fmtNum(deal) + ' €';
+        calcLiftOut.textContent = '+' + lift + '%';
+
+        const currentLeads = visitors * (cr / 100);
+        const extraLeads = currentLeads * (lift / 100);
+        const currentRev = currentLeads * (closeRate / 100) * deal;
+        const monthlyGain = currentRev * (lift / 100);
+        const annualGain = monthlyGain * 12;
+
+        outCurrentLeads.textContent = fmtNum(currentLeads) + ' / kuu';
+        outExtraLeads.textContent = '+' + fmtNum(extraLeads) + ' / kuu';
+        outCurrentRev.textContent = fmtNum(currentRev) + ' €';
+        outMonthlyGain.textContent = '+' + fmtNum(monthlyGain) + ' €';
+        outAnnualGain.textContent = '+' + fmtNum(annualGain) + ' €';
+      };
+
+      [calcVisitors, calcCr, calcClose, calcDeal, calcLift].forEach(input => {
+        input.addEventListener('input', updateCalculator);
+      });
+      updateCalculator();
+
+      // -----------------------------------------------------------
+      // 3. KKK AKORDION
+      // -----------------------------------------------------------
+      document.querySelectorAll('.faq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const body = item.querySelector('.faq-body');
+          const chevron = item.querySelector('.faq-chevron');
+          const isOpen = !body.classList.contains('hidden');
+
+          document.querySelectorAll('.faq-item').forEach(other => {
+            other.querySelector('.faq-body').classList.add('hidden');
+            other.querySelector('.faq-chevron').classList.remove('rotate-180');
+            other.querySelector('.faq-btn').setAttribute('aria-expanded', 'false');
+          });
+
+          if (!isOpen) {
+            body.classList.remove('hidden');
+            chevron.classList.add('rotate-180');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // -----------------------------------------------------------
+      // 4. AUDITI JA PAKKUMISE PÄRINGUVORM
+      // -----------------------------------------------------------
+      const auditForm = document.getElementById('auditRequestForm');
+      const formError = document.getElementById('formError');
+      const formSuccessBox = document.getElementById('formSuccessBox');
+      const confName = document.getElementById('confName');
+      const confUrl = document.getElementById('confUrl');
+      const confEmail = document.getElementById('confEmail');
+      const newRequestBtn = document.getElementById('newRequestBtn');
+      const submitBtn = auditForm.querySelector('button[type="submit"]');
+      const submitLabel = submitBtn.innerHTML;
+      const SEND_FAILED = sendFailed;
+
+      // Minimaalse täitmisaja kontroll serveris (vähemalt 3 s vormi avamisest).
+      const markFormStart = () => { auditForm.elements.ts.value = String(Date.now()); };
+      markFormStart();
+
+      const showFormError = (message) => {
+        formError.textContent = message;
+        formError.classList.remove('hidden');
+      };
+
+      auditForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formError.classList.add('hidden');
+
+        const name = document.getElementById('fName').value.trim();
+        const url = document.getElementById('fUrl').value.trim();
+        const email = document.getElementById('fEmail').value.trim();
+
+        if (!name || !url || !email || !email.includes('@')) {
+          showFormError('Palun täida nimi, veebilehe aadress ja korrektne e-posti aadress.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saadan…';
+        try {
+          const response = await fetch(auditForm.action, {
+            method: 'POST',
+            body: new FormData(auditForm),
+            headers: { Accept: 'application/json' },
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) {
+            showFormError(result.message || SEND_FAILED);
+            return;
+          }
+        } catch {
+          showFormError(SEND_FAILED);
+          return;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = submitLabel;
+        }
+
+        confName.textContent = name;
+        confUrl.textContent = url;
+        confEmail.textContent = email;
+
+        auditForm.classList.add('hidden');
+        formSuccessBox.classList.remove('hidden');
+        // Analüütika: GA4 saab sündmuse ainult pärast nõusolekut (Consent Mode v2).
+        if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { form_id: 'b2b-etalon-audit' });
+      });
+
+      newRequestBtn.addEventListener('click', () => {
+        auditForm.reset();
+        markFormStart();
+        formSuccessBox.classList.add('hidden');
+        auditForm.classList.remove('hidden');
+      });
+    });
+  </script>
+  </body>
+</html>

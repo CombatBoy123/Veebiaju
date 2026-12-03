@@ -51,3 +51,45 @@ export function validateLead(input: LeadInput, messages: LeadMessages, budgetVal
 
   return errors;
 }
+
+/** Avalehe etalon-auditi vorm (asutajate B2B-disain): nimi, e-post ja veebileht kohustuslikud, ülejäänu valikuline. */
+export interface AuditRequest {
+  name: string;
+  email: string;
+  website: string;
+  industry: string;
+  adSpend: string;
+  goal: string;
+}
+
+export type AuditField = keyof AuditRequest;
+
+export interface AuditError {
+  field: AuditField;
+  message: string;
+}
+
+const AUDIT_LIMITS: Record<AuditField, number> = { name: 100, email: 200, website: 200, industry: 80, adSpend: 80, goal: 2000 };
+
+export function validateAuditRequest(
+  input: AuditRequest,
+  messages: Pick<LeadMessages, 'required' | 'email' | 'website' | 'tooLong'>,
+): AuditError[] {
+  const errors: AuditError[] = [];
+  const add = (field: AuditField, message: string) => errors.push({ field, message });
+
+  if (!input.name) add('name', messages.required);
+  else if (input.name.length > AUDIT_LIMITS.name) add('name', messages.tooLong);
+
+  if (!input.email) add('email', messages.required);
+  else if (input.email.length > AUDIT_LIMITS.email || !EMAIL.test(input.email)) add('email', messages.email);
+
+  if (!input.website) add('website', messages.required);
+  else if (input.website.length > AUDIT_LIMITS.website || !WEBSITE.test(input.website)) add('website', messages.website);
+
+  for (const field of ['industry', 'adSpend', 'goal'] as const) {
+    if (input[field].length > AUDIT_LIMITS[field]) add(field, messages.tooLong);
+  }
+
+  return errors;
+}
