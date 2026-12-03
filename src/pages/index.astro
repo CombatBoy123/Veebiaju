@@ -782,7 +782,7 @@ const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
             </p>
           </div>
 
-          <!-- Vorm saadab päringu Workerile /api/lead (src/pages/api/lead.ts) → n8n webhook. Töötab ka ilma JavaScriptita. -->
+          <!-- Vorm saadab päringu Workerile /api/lead (src/pages/api/lead.ts) → Google Apps Script → e-kiri arti@veebiaju.ee. Töötab ka ilma JavaScriptita. -->
           <form id="auditRequestForm" action="/api/lead" method="post" class="space-y-4" novalidate>
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
@@ -829,12 +829,12 @@ const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
               <textarea id="fGoal" name="eesmark" rows="2" placeholder="Nt soovime rohkem kvalifitseeritud B2B-päringuid, uut kampaania maandumislehte või isikustatud pakkumist..." class="w-full px-4 py-3 rounded-xl border border-brand-border text-sm text-brand-ink placeholder-slate-500 focus:outline-none focus:border-brand-orange resize-none"></textarea>
             </div>
 
-            <!-- Spämmikaitse: inimene seda välja ei näe; ts = vormi avamise aeg -->
+            <!-- Spämmikaitse: inimene seda välja ei näe; kestus = vormil veedetud aeg (ms), täidetakse saatmisel -->
             <div class="sr-only" aria-hidden="true">
               <label for="fFirma">Jäta see väli tühjaks</label>
               <input id="fFirma" name="firma" type="text" tabindex="-1" autocomplete="off" />
             </div>
-            <input type="hidden" name="ts" value="" />
+            <input type="hidden" name="kestus" value="" />
 
             <p id="formError" role="alert" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5"></p>
 
@@ -1129,8 +1129,10 @@ const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
       const submitLabel = submitBtn.innerHTML;
       const SEND_FAILED = sendFailed;
 
-      // Minimaalse täitmisaja kontroll serveris (vähemalt 3 s vormi avamisest).
-      const markFormStart = () => { auditForm.elements.ts.value = String(Date.now()); };
+      // Minimaalse täitmisaja kontroll serveris (vähemalt 3 s vormi avamisest). Aeg mõõdetakse brauseri
+      // monotoonse kellaga ja saadetakse kestusena, et külastaja seadme vale kellaaeg päringut ei blokeeriks.
+      let formStartedAt = 0;
+      const markFormStart = () => { formStartedAt = performance.now(); };
       markFormStart();
 
       const showFormError = (message) => {
@@ -1151,6 +1153,7 @@ const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
           return;
         }
 
+        auditForm.elements.kestus.value = String(Math.round(performance.now() - formStartedAt));
         submitBtn.disabled = true;
         submitBtn.textContent = 'Saadan…';
         try {

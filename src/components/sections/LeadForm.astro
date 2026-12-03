@@ -121,7 +121,7 @@ const { variant = { intro: leadForm.intro, points: leadForm.points, submit: form
           <label for="f-firma">{form.honeypotLabel}</label>
           <input id="f-firma" name="firma" type="text" tabindex="-1" autocomplete="off" />
         </div>
-        <input type="hidden" name="ts" value="" data-form-ts />
+        <input type="hidden" name="kestus" value="" data-form-kestus />
         {variant.formId && <input type="hidden" name="vorm" value={variant.formId} />}
 
         <PrimaryButton type="submit" ctaId={variant.submit.id} block>{variant.submit.label}</PrimaryButton>
@@ -160,9 +160,10 @@ const { variant = { intro: leadForm.intro, points: leadForm.points, submit: form
     const labelText = (field: LeadField) =>
       document.querySelector(`label[for="${ids[field]}"]`)?.firstChild?.textContent?.trim() ?? '';
 
-    // Minimaalse täitmisaja kontroll serveris (vähemalt 3 s lehe laadimisest).
-    const startedAt = form.querySelector<HTMLInputElement>('[data-form-ts]');
-    if (startedAt) startedAt.value = String(Date.now());
+    // Minimaalse täitmisaja kontroll serveris (vähemalt 3 s lehe laadimisest): kestus mõõdetakse brauseri
+    // monotoonse kellaga, et külastaja seadme vale kellaaeg päringut ei blokeeriks.
+    const fillTime = form.querySelector<HTMLInputElement>('[data-form-kestus]');
+    const startedAt = performance.now();
     form.noValidate = true;
 
     let started = false;
@@ -192,6 +193,7 @@ const { variant = { intro: leadForm.intro, points: leadForm.points, submit: form
       }
 
       if (errors.length === 0) {
+        if (fillTime) fillTime.value = String(Math.round(performance.now() - startedAt));
         if (summary) summary.hidden = true;
         try {
           sessionStorage.setItem('veebiaju:budget', input.budget);
