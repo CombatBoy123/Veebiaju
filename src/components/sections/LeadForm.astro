@@ -9,22 +9,28 @@ import CheckList from '../CheckList.astro';
 import PrimaryButton from '../PrimaryButton.astro';
 import SecondaryLink from '../SecondaryLink.astro';
 import Icon from '../Icon.astro';
-import { site, isTodo } from '../../content/site.et';
+import { site, isTodo, type LeadFormVariant } from '../../content/site.et';
+
+interface Props {
+  /** Lehe oma pealkiri, punktid ja nupp (nt /b2b/). Väljad, veateated ja kõne link on ühised. */
+  variant?: LeadFormVariant;
+}
 
 const { leadForm } = site;
 const { form, call } = leadForm;
 const { fields } = form;
+const { variant = { intro: leadForm.intro, points: leadForm.points, submit: form.submit } } = Astro.props;
 ---
 
 <section id="audit" class="section" data-section="audit" aria-labelledby="audit-title">
   <div class="container">
     <div class="audit">
       <div class="audit__intro">
-        <SectionEyebrow>{leadForm.intro.eyebrow}</SectionEyebrow>
-        <h2 id="audit-title">{leadForm.intro.title}</h2>
-        <p class="section-lead">{leadForm.intro.lead}</p>
+        <SectionEyebrow>{variant.intro.eyebrow}</SectionEyebrow>
+        <h2 id="audit-title">{variant.intro.title}</h2>
+        <p class="section-lead">{variant.intro.lead}</p>
         <div class="audit__points">
-          <CheckList items={leadForm.points} size="md" />
+          <CheckList items={variant.points} size="md" />
         </div>
         <div class="audit__call">
           <p>{call.lead}</p>
@@ -35,7 +41,7 @@ const { fields } = form;
                 <span class="todo">{call.cta.href}</span>
               </p>
             ) : (
-              <SecondaryLink href={call.cta.href} ctaId={call.cta.id}>
+              <SecondaryLink href={call.cta.href} ctaId={call.cta.id} data-calendly target="_blank" rel="noopener">
                 {call.cta.label}
               </SecondaryLink>
             )
@@ -116,8 +122,9 @@ const { fields } = form;
           <input id="f-firma" name="firma" type="text" tabindex="-1" autocomplete="off" />
         </div>
         <input type="hidden" name="ts" value="" data-form-ts />
+        {variant.formId && <input type="hidden" name="vorm" value={variant.formId} />}
 
-        <PrimaryButton type="submit" ctaId={form.submit.id} block>{form.submit.label}</PrimaryButton>
+        <PrimaryButton type="submit" ctaId={variant.submit.id} block>{variant.submit.label}</PrimaryButton>
         <p class="form__privacy">
           {form.privacyText} <a href={form.privacyLink.href}>{form.privacyLink.label}</a>{form.privacyAfter}
         </p>
@@ -130,6 +137,9 @@ const { fields } = form;
   // Progressiivne täiendus: kliendipoolne valideerimine, veateated, sündmused. Ilma JS-ita töötab tavaline POST.
   import { validateLead, type LeadField, type LeadInput, type LeadMessages } from '../../lib/lead';
   import { track } from '../../scripts/analytics';
+  import { initCalendlyLinks } from '../../scripts/calendly';
+
+  initCalendlyLinks();
 
   const ids: Record<LeadField, string> = {
     name: 'f-nimi',

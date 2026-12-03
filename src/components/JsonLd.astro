@@ -2,11 +2,37 @@
 /**
  * Struktureeritud andmed (JSON-LD): ProfessionalService, Service iga paketi kohta ja FAQPage.
  * Kõik väärtused tulevad site.et.ts-ist — hinna muutmine seal muudab nii lehte kui JSON-LD-d.
+ * Vaikimisi avalehe paketid ja KKK; teine leht (nt /b2b/) annab oma teenused, KKK ja tee.
  */
-import { site } from '../content/site.et';
+import { site, type FaqItem, type PriceRange } from '../content/site.et';
+
+interface ServiceLd {
+  id: string;
+  title: string;
+  description: string;
+  price: PriceRange;
+  billing?: 'once' | 'monthly';
+}
+
+interface Props {
+  /** Lehe tee, nt '/b2b/'. Teenuste @id = lehe aadress + #id. */
+  path?: string;
+  services?: ServiceLd[];
+  faq?: FaqItem[];
+}
+
+const homeServices: ServiceLd[] = [...site.pricing.packages, site.pricing.retainer].map((pkg) => ({
+  id: pkg.id,
+  title: pkg.title,
+  description: pkg.note ?? pkg.points.join(', '),
+  price: pkg.price,
+  billing: pkg.billing,
+}));
+
+const { path = '/', services = homeServices, faq = site.faq.items } = Astro.props;
 
 const orgId = `${site.url}/#organisatsioon`;
-const packages = [...site.pricing.packages, site.pricing.retainer];
+const pageUrl = new URL(path, site.url).href;
 
 const graph = {
   '@context': 'https://schema.org',
@@ -30,29 +56,29 @@ const graph = {
         availableLanguage: 'et',
       })),
     },
-    ...packages.map((pkg) => ({
+    ...services.map((service) => ({
       '@type': 'Service',
-      '@id': `${site.url}/#${pkg.id}`,
-      name: pkg.title,
-      description: pkg.note ?? pkg.points.join(', '),
+      '@id': `${pageUrl}#${service.id}`,
+      name: service.title,
+      description: service.description,
       provider: { '@id': orgId },
       areaServed: 'EE',
       offers: {
         '@type': 'Offer',
         priceCurrency: 'EUR',
         priceSpecification: {
-          '@type': pkg.billing === 'monthly' ? 'UnitPriceSpecification' : 'PriceSpecification',
-          minPrice: pkg.price.min,
-          maxPrice: pkg.price.max,
+          '@type': service.billing === 'monthly' ? 'UnitPriceSpecification' : 'PriceSpecification',
+          minPrice: service.price.min,
+          maxPrice: service.price.max,
           priceCurrency: 'EUR',
           valueAddedTaxIncluded: false,
-          ...(pkg.billing === 'monthly' ? { unitCode: 'MON' } : {}),
+          ...(service.billing === 'monthly' ? { unitCode: 'MON' } : {}),
         },
       },
     })),
     {
       '@type': 'FAQPage',
-      mainEntity: site.faq.items.map((item) => ({
+      mainEntity: faq.map((item) => ({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: { '@type': 'Answer', text: item.answer },

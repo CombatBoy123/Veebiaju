@@ -7,7 +7,8 @@ export default defineConfig({
   // Domeen tuleb failist src/content/site.et.ts (seal TODO(asutaja)).
   site: site.url,
   // Netlify: lehed on staatilised, ainult /api/lead jookseb serverifunktsioonina.
-  adapter: netlify(),
+  // Pildid optimeeritakse buildi ajal (AVIF/WebP), mitte Netlify pildi-CDN-is.
+  adapter: netlify({ imageCDN: false }),
   integrations: [
     sitemap({
       // Tänuleht ja 404 on noindex ega kuulu saidikaarti.

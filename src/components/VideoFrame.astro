@@ -10,14 +10,15 @@ import type { VslContent } from '../content/site.et';
 
 type Props = VslContent;
 
-const { embedUrl, title, playLabel, posterNote, transcriptLabel, transcript } = Astro.props;
+const { embedUrl, title, playPrefix, posterNote, transcriptLabel, transcript } = Astro.props;
 const embed = isTodo(embedUrl) ? undefined : embedUrl;
 ---
 
 <figure class="vsl">
   <div class="vsl__frame">
-    <button class="vsl__facade" type="button" aria-label={playLabel} data-vsl-play data-embed={embed} data-title={title}>
-      {isTodo(posterNote) && <span class="vsl__note todo">{posterNote}</span>}
+    {isTodo(posterNote) && <span class="vsl__note todo">{posterNote}</span>}
+    <button class="vsl__facade" type="button" data-vsl-play data-embed={embed} data-title={title}>
+      <span class="visually-hidden">{playPrefix}</span>
       <span class="vsl__center">
         <span class="vsl__play">
           <Icon name="play" size="xl" filled />
@@ -97,6 +98,8 @@ const embed = isTodo(embedUrl) ? undefined : embedUrl;
     position: absolute;
     top: var(--space-md);
     left: var(--space-md);
+    z-index: 1;
+    pointer-events: none;
   }
 
   .vsl__center {

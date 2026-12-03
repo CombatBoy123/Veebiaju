@@ -6,9 +6,14 @@ import TopBadge from '../TopBadge.astro';
 import BenefitPills from '../BenefitPills.astro';
 import TrustRow from '../TrustRow.astro';
 import VideoFrame from '../VideoFrame.astro';
-import { site } from '../../content/site.et';
+import { site, type HeroContent } from '../../content/site.et';
 
-const { hero, founders } = site;
+interface Props {
+  content?: HeroContent;
+}
+
+const { founders } = site;
+const { content: hero = site.hero } = Astro.props;
 ---
 
 <section class="section hero" data-section="hero" aria-labelledby="hero-title">

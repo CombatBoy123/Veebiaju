@@ -5,9 +5,16 @@
  */
 import { Image } from 'astro:assets';
 import logo from '../assets/veebiaju-logo.svg';
-import { site } from '../content/site.et';
+import { site, type Cta, type Link } from '../content/site.et';
+
+interface Props {
+  /** Lehe oma menüü (nt /b2b/); vaikimisi avalehe menüü. */
+  nav?: Link[];
+  cta?: Cta;
+}
 
 const { header, ui } = site;
+const { nav = header.nav, cta = header.cta } = Astro.props;
 ---
 
 <header class="site-header" data-section="header">
@@ -18,7 +25,7 @@ const { header, ui } = site;
     <nav class="site-header__nav" aria-label={header.navLabel}>
       <ul class="site-header__list">
         {
-          header.nav.map((link) => (
+          nav.map((link) => (
             <li>
               <a class="site-header__link" href={link.href}>
                 {link.label}
@@ -28,7 +35,7 @@ const { header, ui } = site;
         }
       </ul>
     </nav>
-    <a class="site-header__cta" href={header.cta.href} data-cta-id={header.cta.id}>{header.cta.label}</a>
+    <a class="site-header__cta" href={cta.href} data-cta-id={cta.id}>{cta.label}</a>
   </div>
 </header>
 

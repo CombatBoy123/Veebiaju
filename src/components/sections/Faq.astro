@@ -2,9 +2,14 @@
 /** KKK (#kkk): natiivsed <details>/<summary>. Sama andmestik läheb FAQPage JSON-LD-sse (etapp 3). */
 import SectionEyebrow from '../SectionEyebrow.astro';
 import Icon from '../Icon.astro';
-import { site } from '../../content/site.et';
+import { site, type FaqContent } from '../../content/site.et';
 
-const { faq, company } = site;
+interface Props {
+  content?: FaqContent;
+}
+
+const { company } = site;
+const { content: faq = site.faq } = Astro.props;
 ---
 
 <section id="kkk" class="section" data-section="kkk" aria-labelledby="kkk-title">

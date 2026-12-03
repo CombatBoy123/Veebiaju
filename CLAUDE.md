@@ -31,3 +31,5 @@ Puuduv fakt kirjutatakse faili `src/content/site.et.ts` kujul `TODO(asutaja): mi
 - Logo on `src/assets/veebiaju-logo.svg` (allikas „veebiaju logo 2“); favicon on logo tärnimärk.
 - Domeen on `https://veebiaju.ee` (plaanis, pole veel registreeritud — kinnita enne avaldamist); ettevõte pole veel registreeritud.
 - `my-clone/` on eraldi tööriist, välistatud git'ist ja `tsconfig`-ist.
+- Majutus Netlify: lehed staatilised, `/api/lead` serverifunktsioon; `imageCDN: false` (pildid optimeeritakse buildi ajal).
+- Keskkonnamuutujad (`astro:env`): `LEAD_WEBHOOK_URL` (server), `PUBLIC_GA4_ID`, `PUBLIC_CLARITY_ID` — Netlify site settings → Environment variables.

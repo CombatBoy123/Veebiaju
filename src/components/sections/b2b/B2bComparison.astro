@@ -1,0 +1,53 @@
+---
+/**
+ * B2B: tavaline veebiagentuur vs Veebiaju — kaks kaarti.
+ * Meie kaart on DESIGN.md Featured card (violetne ääris + märk); CTA on violetne tekstilink.
+ */
+import SectionEyebrow from '../../SectionEyebrow.astro';
+import ServiceCard from '../../ServiceCard.astro';
+import CheckList from '../../CheckList.astro';
+import SecondaryLink from '../../SecondaryLink.astro';
+import { site } from '../../../content/site.et';
+
+const { comparison } = site.b2b;
+---
+
+<section id="vordlus" class="section" data-section="vordlus" aria-labelledby="vordlus-title">
+  <div class="container">
+    <SectionEyebrow>{comparison.intro.eyebrow}</SectionEyebrow>
+    <h2 id="vordlus-title">{comparison.intro.title}</h2>
+    <div class="section-body compare">
+      <ServiceCard>
+        <h3 class="compare__title">{comparison.them.title}</h3>
+        <CheckList items={comparison.them.items} variant="no" size="md" />
+      </ServiceCard>
+      <ServiceCard featured badge={comparison.us.badge}>
+        <h3 class="compare__title">{comparison.us.title}</h3>
+        <CheckList items={comparison.us.items} size="md" />
+      </ServiceCard>
+    </div>
+    <p class="compare__cta">
+      <SecondaryLink href={comparison.cta.href} ctaId={comparison.cta.id}>{comparison.cta.label}</SecondaryLink>
+    </p>
+  </div>
+</section>
+
+<style>
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+    align-items: start;
+    gap: var(--space-lg);
+  }
+
+  .compare__title {
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-md);
+    border-bottom: var(--border-w) solid var(--border);
+  }
+
+  .compare__cta {
+    margin-top: var(--space-xl);
+    text-align: center;
+  }
+</style>

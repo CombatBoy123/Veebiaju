@@ -1,0 +1,64 @@
+---
+/** B2B: Etalon-metoodika 4 sammast. DESIGN.md → Service cards; ikoonid violetsel toonil (oranž jääb CTA-le). */
+import SectionEyebrow from '../../SectionEyebrow.astro';
+import ServiceCard from '../../ServiceCard.astro';
+import Icon from '../../Icon.astro';
+import { site } from '../../../content/site.et';
+
+const { pillars } = site.b2b;
+---
+
+<section id="sambad" class="section" data-section="sambad" aria-labelledby="sambad-title">
+  <div class="container">
+    <SectionEyebrow>{pillars.intro.eyebrow}</SectionEyebrow>
+    <h2 id="sambad-title">{pillars.intro.title}</h2>
+    <ul class="section-body pillars">
+      {
+        pillars.items.map((item) => (
+          <ServiceCard as="li" elevated>
+            <span class="pillar__icon">
+              <Icon name={item.icon} size="lg" strokeWidth={1.8} />
+            </span>
+            <h3>{item.title}</h3>
+            <p class="pillar__text">{item.text}</p>
+          </ServiceCard>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Neli kaarti: 1 või 2 veergu, et paigutus ei jääks kunagi 3 + 1. */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+    gap: var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .pillars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .pillar__icon {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-bottom: var(--space-lg);
+    border-radius: var(--radius-sm);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+  }
+
+  .pillar__text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+</style>

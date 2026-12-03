@@ -1,6 +1,8 @@
 /**
  * Päringuvormi vastuvõtt (Netlify serverifunktsioon).
  * Tavaline POST → serveripoolne valideerimine → JSON n8n webhookile (LEAD_WEBHOOK_URL) → 303 /aitah.
+ * B2B-lehe vorm (peidetud väli vorm = site.b2b.leadForm.formId) suunab lehele /b2b/aitah ja lisab andmetele
+ * võtme `form`, et n8n eristaks päringu allikat. Avalehe päringu andmed on muutmata kujul.
  * Töötab ka ilma JavaScriptita. Spämmikaitse: meepott ja minimaalne täitmisaeg (3 s), CAPTCHA-t ei kasutata.
  */
 import type { APIRoute } from 'astro';
@@ -12,6 +14,8 @@ export const prerender = false;
 
 const MIN_FILL_MS = 3000;
 const { form, serverPages } = site.leadForm;
+const b2bForm = site.b2b.leadForm;
+const HOME_THANKS = '/aitah';
 
 const labels: Record<LeadField, string> = {
   name: form.fields.name.label,
@@ -31,22 +35,22 @@ const page = (status: number, title: string, body: string): Response =>
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
   );
 
-const errorPage = (errors: LeadError[]): Response =>
+const errorPage = (errors: LeadError[], backHref: string): Response =>
   page(
     400,
     serverPages.errorTitle,
     `<p>${escapeHtml(serverPages.errorLead)}</p><ul>${errors
       .map(({ field, message }) => `<li>${escapeHtml(labels[field])}: ${escapeHtml(message)}</li>`)
-      .join('')}</ul><p><a href="${serverPages.back.href}">${escapeHtml(serverPages.back.label)}</a></p>`,
+      .join('')}</ul><p><a href="${backHref}">${escapeHtml(serverPages.back.label)}</a></p>`,
   );
 
-const failPage = (): Response =>
+const failPage = (backHref: string): Response =>
   page(
     502,
     serverPages.failTitle,
     `<p>${escapeHtml(serverPages.failLead)}</p><ul>${site.company.contacts
       .map((contact) => `<li><a href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a></li>`)
-      .join('')}</ul><p><a href="${serverPages.back.href}">${escapeHtml(serverPages.back.label)}</a></p>`,
+      .join('')}</ul><p><a href="${backHref}">${escapeHtml(serverPages.back.label)}</a></p>`,
   );
 
 export const POST: APIRoute = async ({ request, redirect }) => {
@@ -58,10 +62,15 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   }
   const value = (key: string): string => String(data.get(key) ?? '').trim();
 
+  // Mis lehelt päring tuli: tundmatu väärtus = avalehe vorm.
+  const isB2b = value('vorm') === b2bForm.formId;
+  const thanksHref = isB2b ? b2bForm.thanksHref : HOME_THANKS;
+  const backHref = isB2b ? b2bForm.backHref : serverPages.back.href;
+
   // Spämmikaitse: täidetud meepott või liiga kiire täitmine → näiline edu, andmeid edasi ei saadeta.
-  if (value('firma') !== '') return redirect('/aitah', 303);
+  if (value('firma') !== '') return redirect(thanksHref, 303);
   const startedAt = Number(value('ts'));
-  if (startedAt > 0 && Date.now() - startedAt < MIN_FILL_MS) return redirect('/aitah', 303);
+  if (startedAt > 0 && Date.now() - startedAt < MIN_FILL_MS) return redirect(thanksHref, 303);
 
   const input: LeadInput = {
     name: value('nimi'),
@@ -72,17 +81,23 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   };
   const budgetValues = form.fields.budget.options.map((option) => option.value);
   const errors = validateLead(input, form.errors, budgetValues);
-  if (errors.length > 0) return errorPage(errors);
+  if (errors.length > 0) return errorPage(errors, backHref);
 
-  const payload = { ...input, submittedAt: new Date().toISOString(), source: site.url };
+  const payload = {
+    ...(isB2b ? { form: b2bForm.formId } : {}),
+    ...input,
+    submittedAt: new Date().toISOString(),
+    source: site.url,
+  };
 
   if (!LEAD_WEBHOOK_URL) {
     if (import.meta.env.DEV) {
       console.info('[lead] LEAD_WEBHOOK_URL puudub — päring logiti ainult konsooli:', payload);
-    } else {
-      console.warn('[lead] LEAD_WEBHOOK_URL puudub — päringut ei edastatud.');
+      return redirect(thanksHref, 303);
     }
-    return redirect('/aitah', 303);
+    // Tootmises ei näidata näilist edu: külastaja näeb veateadet ja kontaktaadresse, päring ei kao märkamatult.
+    console.error('[lead] LEAD_WEBHOOK_URL puudub — päringut ei edastatud.');
+    return failPage(backHref);
   }
 
   try {
@@ -94,8 +109,8 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     if (!response.ok) throw new Error(`Webhook vastas staatusega ${response.status}`);
   } catch (error) {
     console.error('[lead] Päringu edastamine ebaõnnestus:', error);
-    return failPage();
+    return failPage(backHref);
   }
 
-  return redirect('/aitah', 303);
+  return redirect(thanksHref, 303);
 };

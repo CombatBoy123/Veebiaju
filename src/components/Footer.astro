@@ -6,9 +6,15 @@
  */
 import { Image } from 'astro:assets';
 import logo from '../assets/veebiaju-logo.svg';
-import { site, isTodo } from '../content/site.et';
+import { site, isTodo, type Link } from '../content/site.et';
+
+interface Props {
+  /** Lehe oma menüü (nt /b2b/); vaikimisi avalehe menüü. */
+  nav?: Link[];
+}
 
 const { footer, company, ui } = site;
+const { nav = footer.nav } = Astro.props;
 const year = new Date().getFullYear();
 
 const companyLines = [company.businessName, company.registryCode, company.address];
@@ -26,7 +32,7 @@ const companyLines = [company.businessName, company.registryCode, company.addres
       <p class="site-footer__heading" id="jalus-leht">{footer.navHeading}</p>
       <ul class="site-footer__list">
         {
-          footer.nav.map((link) => (
+          nav.map((link) => (
             <li>
               <a class="site-footer__link" href={link.href}>
                 {link.label}
