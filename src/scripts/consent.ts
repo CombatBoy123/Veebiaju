@@ -1,11 +1,11 @@
 /**
  * Küpsisebänner (vanilla-cookieconsent) ja Google Consent Mode v2.
- * Vaikimisi on kõik keelatud (Base.astro <head>). GA4 ja Microsoft Clarity laaditakse alles nõusoleku järel
- * ja ainult siis, kui vastav ID on keskkonnamuutujas olemas.
+ * Vaikimisi on kõik keelatud (Base.astro ja index.astro <head>). Google Tag Manager (või selle puudumisel GA4)
+ * ja Microsoft Clarity laaditakse alles nõusoleku järel ja ainult siis, kui vastav ID on keskkonnamuutujas olemas.
  */
 import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import { acceptedCategory, run } from 'vanilla-cookieconsent';
-import { PUBLIC_CLARITY_ID, PUBLIC_GA4_ID } from 'astro:env/client';
+import { PUBLIC_CLARITY_ID, PUBLIC_GA4_ID, PUBLIC_GTM_ID } from 'astro:env/client';
 import type { ConsentTexts } from '../content/site.et';
 import { gtag } from './analytics';
 
@@ -25,7 +25,12 @@ function enableAnalytics(): void {
   if (analyticsLoaded) return;
   analyticsLoaded = true;
 
-  if (PUBLIC_GA4_ID) {
+  if (PUBLIC_GTM_ID) {
+    // Google Tag Manager (Google'i juhendi järgi: gtm.js + gtag('js')). GA4 jm sildid seadistatakse konteineris,
+    // seepärast eraldi gtag.js-i ei laadita — lehel on ainult üks Google'i silt.
+    gtag('js', new Date());
+    loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(PUBLIC_GTM_ID)}`);
+  } else if (PUBLIC_GA4_ID) {
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(PUBLIC_GA4_ID)}`);
     gtag('js', new Date());
     gtag('config', PUBLIC_GA4_ID);
