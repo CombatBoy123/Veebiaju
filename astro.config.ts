@@ -9,6 +9,11 @@ export default defineConfig({
   // Cloudflare Workers (veebiaju.ee): lehed on staatilised, ainult /api/lead jookseb Workeris.
   // Pildid optimeeritakse buildi ajal (AVIF/WebP), mitte Cloudflare Images'is (IMAGES-sidumist pole vaja).
   adapter: cloudflare({ imageService: 'compile' }),
+  // B2B-leht on nüüd avaleht; vanad /b2b lingid suunatakse püsivalt (301) ümber.
+  redirects: {
+    '/b2b': '/',
+    '/b2b/aitah': '/aitah',
+  },
   integrations: [
     sitemap({
       // Tänuleht ja 404 on noindex ega kuulu saidikaarti.

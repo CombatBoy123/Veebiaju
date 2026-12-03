@@ -27,9 +27,10 @@ CRO-büroo Veebiaju koduleht. Ainus äriline eesmärk: Eesti e-poe või B2B-ette
 Puuduv fakt kirjutatakse faili `src/content/site.et.ts` kujul `TODO(asutaja): mis on puudu`. Enne avaldamist asenda kõik: `grep -rn "TODO(asutaja)" src astro.config.ts`.
 
 ## Teadlikud otsused
+- **Avaleht `/` on asutajate B2B-disain (`message.html`) üks-ühele** — asutaja otsus 2026-12-03, erand ülal olevatest disainireeglitest. Fail `src/pages/index.astro`: tekst on lehes endas (KKK ja hinnad JSON-LD jaoks frontmatteris), stiil on eelkompileeritud Tailwind failis `src/styles/b2b-home.css` (allikas `design/b2b/`; uuesti: `npx tailwindcss@3.4.17 -c design/b2b/tailwind.config.cjs -i design/b2b/styles.css -o src/styles/b2b-home.css --minify`; Tailwind pole sõltuvus), kirjad Plus Jakarta Sans ja Playfair Display (`src/assets/fonts/b2b/`), brändioranž `#FF5E00`, tume VSL-riba ja demo-slaidiesitlus on lubatud. Kontrollimata väiteid (99,99%, video pikkus, Veebiaju OÜ, telefon) ei lisata. Vorm saadab `/api/lead`-i (`form: "b2b-etalon-audit"`). Vana `/b2b` suunatakse 301 avalehele. `DESIGN.md` ja ülal olevad reeglid kehtivad endiselt teistele lehtedele (`/privaatsus`, `/aitah`, 404).
 - CTA värv jääb `#EE6A1A` (valge tekst ~3,1:1) — asutaja otsus.
 - `--muted` ainult ikoonidele ja ääristele; vormiväljade ääris on `--muted`.
-- Logo on `src/assets/veebiaju-logo.svg` (allikas „veebiaju logo 2“); favicon on logo tärnimärk.
+- Logo on `src/assets/veebiaju-logo.svg` (allikas „veebiaju logo 2“); favicon on B2B-disaini oranž tärn (`public/favicon.svg`).
 - Domeen `https://veebiaju.ee` on Cloudflare'is ja sait on avalik (haru `main`); ettevõte pole veel registreeritud.
 - `my-clone/` on eraldi tööriist, välistatud git'ist ja `tsconfig`-ist.
 - Majutus Cloudflare Workers (Worker `veebiaju`, seaded failis `wrangler.jsonc`): lehed staatilised, `/api/lead` jookseb Workeris; `imageService: 'compile'` (pildid optimeeritakse buildi ajal). Workers Builds: `main` → `npx wrangler deploy` (toodang), teised harud → `npx wrangler preview` (vajab `wrangler.jsonc`-s plokki `previews`).

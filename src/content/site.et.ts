@@ -244,7 +244,13 @@ export interface B2bContent {
   };
   pricing: { intro: SectionIntro; packages: B2bPackage[] };
   faq: FaqContent;
-  leadForm: LeadFormVariant & { formId: string; thanksHref: string; backHref: string };
+  leadForm: LeadFormVariant & {
+    formId: string;
+    thanksHref: string;
+    backHref: string;
+    /** Avalehe etalon-auditi vormi väljade nimed serveri vealehel (JS-ita saatmine). */
+    fieldLabels: { name: string; email: string; website: string; industry: string; adSpend: string; goal: string };
+  };
   thanks: ThanksContent & { page: PageMeta };
 }
 
@@ -427,10 +433,10 @@ const founderTrust: HeroContent['trust'] = {
 };
 
 const b2bNav: Link[] = [
-  { label: 'Kuidas see töötab', href: '/b2b/#kuidas' },
-  { label: 'Garantii', href: '/b2b/#garantii' },
-  { label: 'Hinnad', href: '/b2b/#hinnad' },
-  { label: 'KKK', href: '/b2b/#kkk' },
+  { label: 'Kuidas see töötab', href: '/#kuidas' },
+  { label: 'Garantii', href: '/#garantii' },
+  { label: 'Hinnad', href: '/#hinnad' },
+  { label: 'KKK', href: '/#kkk' },
 ];
 
 /** B2B-lehe CTA-d viivad sama lehe vormini (tasuta etalon-audit + videoülevaade). */
@@ -462,9 +468,9 @@ export const site: SiteContent = {
 
   pages: {
     home: {
-      title: 'Veebiaju — CRO-kodulehed e-poodidele ja B2B-le',
+      title: 'veebiaju* — Andmepõhine CRO ja digikogemus B2B- ning teenusettevõtetele',
       description:
-        'Tõstame teie e-poe või kodulehe konversioonimäära vähemalt 20% 60 päevaga, ilma reklaamieelarvet suurendamata. Tarne 14 tööpäevaga, tulemuse garantii.',
+        'Tõstame B2B- ja teenusettevõtete veebilehe päringute konversiooni vähemalt 20% 60 päevaga — sama reklaamieelarvega. 14-päevane tarne ja andmepõhine Etalon-metoodika.',
     },
     thanks: {
       title: 'Aitäh — päring on kohale jõudnud | Veebiaju',
@@ -491,7 +497,7 @@ export const site: SiteContent = {
   header: {
     navLabel: 'Põhimenüü',
     nav: mainNav,
-    cta: { id: 'header_audit', label: 'Telli audit', href: '/#audit' },
+    cta: { id: 'header_audit', label: 'Telli audit', href: '/#audit-form' },
   },
 
   hero: {
@@ -927,7 +933,7 @@ export const site: SiteContent = {
     serverPages: {
       errorTitle: 'Vormis on vigu',
       errorLead: 'Palun parandage järgmised väljad ja saatke vorm uuesti:',
-      back: { label: 'Tagasi vormi juurde', href: '/#audit' },
+      back: { label: 'Tagasi vormi juurde', href: '/#audit-form' },
       failTitle: 'Päringu saatmine ebaõnnestus',
       failLead: 'Vabandame! Palun proovige mõne minuti pärast uuesti või kirjutage meile otse:',
     },
@@ -1397,8 +1403,16 @@ export const site: SiteContent = {
       ],
       submit: { id: 'b2b_form_submit', label: 'Saa tasuta etalon-audit ja videoülevaade' },
       formId: 'b2b-etalon-audit',
-      thanksHref: '/b2b/aitah',
-      backHref: '/b2b/#audit',
+      thanksHref: '/aitah',
+      backHref: '/#audit-form',
+      fieldLabels: {
+        name: 'Nimi',
+        email: 'Töö e-post',
+        website: 'Veebilehe URL',
+        industry: 'Valdkond',
+        adSpend: 'Igakuine reklaamieelarve',
+        goal: 'Peamine eesmärk või soov',
+      },
     },
 
     thanks: {
@@ -1417,7 +1431,7 @@ export const site: SiteContent = {
         'Kui näete ideedes väärtust, koostame järgmise sammuna uue avalehe visuaalse prototüübi.',
       ],
       guarantee: { id: 'b2b_thanks_garantii', label: 'Loe, kuidas garantii toimib', href: '/b2b/#garantii' },
-      home: { id: 'b2b_thanks_home', label: 'Tagasi lehele', href: '/b2b/' },
+      home: { id: 'b2b_thanks_home', label: 'Tagasi avalehele', href: '/' },
     },
   },
 };
