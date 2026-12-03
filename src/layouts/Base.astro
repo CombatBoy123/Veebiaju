@@ -22,15 +22,18 @@ import heroFont from '@fontsource/sora/files/sora-latin-700-normal.woff2?url';
 import SkipLink from '../components/SkipLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site, isTodo } from '../content/site.et';
+import { site, isTodo, type Cta, type Link } from '../content/site.et';
 
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** Lehe oma menüü ja päise CTA (nt /b2b/); vaikimisi avalehe omad. */
+  nav?: Link[];
+  headerCta?: Cta;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, nav, headerCta } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = isTodo(site.seo.ogImage) ? undefined : new URL(site.seo.ogImage, site.url).href;
 const consentTexts = JSON.stringify(site.consent);
@@ -76,11 +79,11 @@ const consentTexts = JSON.stringify(site.consent);
   </head>
   <body data-consent={consentTexts}>
     <SkipLink />
-    <Header />
+    <Header nav={nav} cta={headerCta} />
     <main id="sisu" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer nav={nav} />
     <script>
       import { initAnalyticsEvents } from '../scripts/analytics';
       import { initConsent, type ConsentTexts } from '../scripts/consent';

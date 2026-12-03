@@ -52,7 +52,11 @@ export type IconName =
   | 'gauge'
   | 'layout'
   | 'cart'
-  | 'mail';
+  | 'mail'
+  | 'sparkles'
+  | 'chart'
+  | 'bolt'
+  | 'clock';
 
 /** Kontrollnimekirja rida: lihttekst või rasvase algusega tekst. */
 export type CheckItem = string | { strong: string; text: string };
@@ -133,6 +137,117 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface FaqContent {
+  intro: SectionIntro;
+  contactLead: string;
+  items: FaqItem[];
+}
+
+export interface HeroContent {
+  badge: string;
+  titleStart: string;
+  titleAccent: string;
+  titleEnd: string;
+  lead: string;
+  primaryCta: Cta;
+  secondaryCta: Cta;
+  benefitsLabel: string;
+  benefits: string[];
+  trust: { label: { strong: string; rest: string }; link: Cta };
+  vsl: VslContent;
+}
+
+export interface ThanksContent {
+  title: string;
+  lead: string;
+  responseTime: string;
+  nextLabel: string;
+  steps: string[];
+  guarantee: Cta;
+  home: Cta;
+}
+
+/** Vormisektsiooni tekstid, mis lehiti erinevad. Väljad, veateated ja kõne link on ühised (leadForm.form). */
+export interface LeadFormVariant {
+  intro: SectionIntro;
+  points: string[];
+  submit: { id: string; label: string };
+  /** Peidetud väli „vorm“: n8n eristab sellega päringu allikat. Avalehe vormil puudub. */
+  formId?: string;
+}
+
+/** B2B-lehe pakett: hinnavahemik või hinna asemel tekst (rätseplahendus), soovi korral kuutasu. */
+export interface B2bPackage {
+  id: string;
+  label: string;
+  featured?: boolean;
+  title: string;
+  price?: PriceRange;
+  priceText?: string;
+  unit?: string;
+  /** Kuutasu rida hinna all; id ja title lähevad JSON-LD-sse. */
+  monthly?: { id: string; title: string; price: PriceRange; text: string };
+  note?: string;
+  text?: string;
+  points: CheckItem[];
+  cta: Cta;
+  /** true = oranž peamine CTA, muidu violetne tekstilink. */
+  primary?: boolean;
+}
+
+/** Tasuvuskalkulaatori liugur. Arvutus: src/lib/roi.ts. */
+export interface CalculatorInput {
+  id: 'visitors' | 'conversion' | 'close' | 'deal' | 'lift';
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  format: 'number' | 'percent' | 'euro' | 'lift';
+  decimals?: number;
+  badge?: string;
+}
+
+export interface B2bContent {
+  page: PageMeta;
+  nav: Link[];
+  headerCta: Cta;
+  hero: HeroContent;
+  pillars: { intro: SectionIntro; items: { icon: IconName; title: string; text: string }[] };
+  comparison: {
+    intro: SectionIntro;
+    them: { title: string; items: string[] };
+    us: { badge: string; title: string; items: CheckItem[] };
+    cta: Cta;
+  };
+  process: { intro: SectionIntro; steps: { days: string; title: string; text: string }[] };
+  calculator: {
+    intro: SectionIntro;
+    inputs: CalculatorInput[];
+    units: { percent: string; currency: string; plus: string; perMonth: string };
+    results: {
+      label: string;
+      badge: string;
+      currentLeads: string;
+      extraLeads: string;
+      currentRevenue: string;
+      monthlyGain: string;
+      annualGain: string;
+    };
+    note: string;
+    cta: Cta;
+  };
+  guarantee: {
+    intro: SectionIntro;
+    performance: { label: string; stat: string; title: string; text: string };
+    launch: { label: string; title: string; lead: string; items: string[] };
+  };
+  pricing: { intro: SectionIntro; packages: B2bPackage[] };
+  faq: FaqContent;
+  leadForm: LeadFormVariant & { formId: string; thanksHref: string; backHref: string };
+  thanks: ThanksContent & { page: PageMeta };
+}
+
 export interface LeadFormContent {
   action: string;
   fields: {
@@ -205,19 +320,7 @@ export interface SiteContent {
     ogImage: string;
   };
   header: { navLabel: string; nav: Link[]; cta: Cta };
-  hero: {
-    badge: string;
-    titleStart: string;
-    titleAccent: string;
-    titleEnd: string;
-    lead: string;
-    primaryCta: Cta;
-    secondaryCta: Cta;
-    benefitsLabel: string;
-    benefits: string[];
-    trust: { label: { strong: string; rest: string }; link: Cta };
-    vsl: VslContent;
-  };
+  hero: HeroContent;
   problem: { intro: SectionIntro; items: { label: string; icon: IconName; title: string; text: string }[] };
   comparison: { intro: SectionIntro; table: ComparisonTableData };
   system: {
@@ -247,7 +350,7 @@ export interface SiteContent {
   pricing: { intro: SectionIntro; packages: PricePackage[]; retainer: PricePackage };
   founders: { intro: SectionIntro; people: Founder[] };
   results: { intro: SectionIntro; cases: ResultCase[] };
-  faq: { intro: SectionIntro; contactLead: string; items: FaqItem[] };
+  faq: FaqContent;
   leadForm: {
     intro: SectionIntro;
     points: string[];
@@ -256,15 +359,7 @@ export interface SiteContent {
     /** Lihtsad vastuslehed JS-ita kasutajale (api/lead.ts). */
     serverPages: { errorTitle: string; errorLead: string; back: Link; failTitle: string; failLead: string };
   };
-  thanks: {
-    title: string;
-    lead: string;
-    responseTime: string;
-    nextLabel: string;
-    steps: string[];
-    guarantee: Cta;
-    home: Cta;
-  };
+  thanks: ThanksContent;
   notFound: { badge: string; title: string; text: string; cta: Cta; linksLabel: string; links: Link[] };
   privacy: {
     draft: { label: string; note: string };
@@ -286,6 +381,8 @@ export interface SiteContent {
     copyright: (year: number) => string;
     vatNote: string;
   };
+  /** B2B- ja teenusettevõtete maandumisleht /b2b/ (asutajate B2B-prototüübi sisu, kinnitatud 2026-12-03). */
+  b2b: B2bContent;
 }
 
 /* ---------- Abifunktsioonid ---------- */
@@ -298,7 +395,7 @@ const formatNumber = (value: number): string => String(value).replace(/\B(?=(\d{
 
 /** { min: 3000, max: 5000 } → „3 000–5 000 €“ */
 export const formatPriceRange = ({ min, max }: PriceRange): string =>
-  `${formatNumber(min)}–${formatNumber(max)} €`;
+  min === max ? `${formatNumber(min)} €` : `${formatNumber(min)}–${formatNumber(max)} €`;
 
 /* ---------- Hinnad: üks allikas lehele ja JSON-LD-le ---------- */
 
@@ -307,6 +404,8 @@ const prices = {
   cro: { min: 3000, max: 5000 },
   custom: { min: 5500, max: 10000 },
   retainer: { min: 300, max: 450 },
+  /** B2B-lehe kasvuhalduse kuutasu (asutajate otsus 2026-12-03; avalehe püsileping on eraldi). */
+  b2bCare: { min: 190, max: 190 },
 } satisfies Record<string, PriceRange>;
 
 /** Täisteenusagentuuride turuhind (võrdluseks, mitte meie hind). */
@@ -320,6 +419,22 @@ const mainNav: Link[] = [
 ];
 
 const auditCta = (id: string): Cta => ({ id, label: 'Telli etalon-audit', href: '#audit' });
+
+/** Usaldusrida hero all: päris asutajad + link garantii tingimustele (sama avalehel ja B2B-lehel). */
+const founderTrust: HeroContent['trust'] = {
+  label: { strong: 'Arti Tamm ja Kristen Plaado', rest: ', Veebiaju asutajad' },
+  link: { id: 'hero_garantii', label: 'Garantii tingimused', href: '#garantii' },
+};
+
+const b2bNav: Link[] = [
+  { label: 'Kuidas see töötab', href: '/b2b/#kuidas' },
+  { label: 'Garantii', href: '/b2b/#garantii' },
+  { label: 'Hinnad', href: '/b2b/#hinnad' },
+  { label: 'KKK', href: '/b2b/#kkk' },
+];
+
+/** B2B-lehe CTA-d viivad sama lehe vormini (tasuta etalon-audit + videoülevaade). */
+const b2bAuditCta = (id: string, label = 'Saa tasuta etalon-audit ja videoülevaade'): Cta => ({ id, label, href: '#audit' });
 
 /* ---------- Sisu ---------- */
 
@@ -389,10 +504,7 @@ export const site: SiteContent = {
     secondaryCta: { id: 'hero_kuidas', label: 'Vaata, kuidas süsteem töötab', href: '#kuidas' },
     benefitsLabel: 'Peamised kasud',
     benefits: ['14 tööpäeva tarne', '0 € lisakulu reklaamile', 'Tulemuse garantii'],
-    trust: {
-      label: { strong: 'Arti Tamm ja Kristen Plaado', rest: ', Veebiaju asutajad' },
-      link: { id: 'hero_garantii', label: 'Garantii tingimused', href: '#garantii' },
-    },
+    trust: founderTrust,
     vsl: {
       embedUrl: 'TODO(asutaja): VSL-i Loomi embed-aadress',
       title: 'Kuidas süsteem teie lehel töötab',
@@ -992,5 +1104,320 @@ export const site: SiteContent = {
     contactHeading: 'Kontakt',
     copyright: (year) => `© ${year} Veebiaju`,
     vatNote: 'Kõik hinnad on käibemaksuta (+ km).',
+  },
+
+  // B2B-leht /b2b/: asutajate B2B-prototüübi sisu. Asutajate otsused (2026-12-03): tasuta 48 h videoaudit,
+  // 190 € kuutasu ja kahetasandiline garantii erinevad avalehest teadlikult. Kontrollimata väited (pilveteenuse
+  // nimi, töökindluse protsent, video kestus, sisemine tööjaotus) on välja jäetud.
+  b2b: {
+    page: {
+      title: 'B2B CRO-veebilehed teenusettevõtetele | Veebiaju',
+      description:
+        'Tõstame B2B- ja teenusettevõtete veebilehe päringute konversiooni vähemalt 20% 60 päevaga, sama reklaamieelarvega. Tarne 14 tööpäevaga.',
+    },
+    nav: b2bNav,
+    headerCta: { id: 'b2b_header_audit', label: 'Telli audit', href: '/b2b/#audit' },
+
+    hero: {
+      badge: 'Etalon-metoodika · B2B- ja teenusepakkujatele',
+      titleStart: 'Tõstame teie veebilehe päringute konversiooni vähemalt ',
+      titleAccent: '20% järgmise 60 päevaga',
+      titleEnd: ' — sama reklaamieelarvega.',
+      lead: 'Ehitame B2B- ja teenusettevõtetele 14 tööpäevaga kiire, andmepõhise veebikogemuse, mis muudab külastajad kvalifitseeritud päringuteks. Kui mõõdetud eesmärk jääb täitmata, jätkame optimeerimist 0 € kuutasuga.',
+      primaryCta: b2bAuditCta('b2b_hero_audit'),
+      secondaryCta: { id: 'b2b_hero_kuidas', label: 'Vaata, kuidas see käib', href: '#kuidas' },
+      benefitsLabel: 'Tasuta etalon-audit',
+      benefits: ['100% tasuta', 'Valmib 48 tunni jooksul', 'Ilma kohustusteta'],
+      trust: founderTrust,
+      vsl: {
+        embedUrl: 'TODO(asutaja): B2B-ülevaate Loomi embed-aadress',
+        title: 'Vaata ülevaadet: kuidas me päringuid kasvatame',
+        playPrefix: 'Esita video:',
+        posterNote: 'TODO(asutaja): B2B-video kaanepilt ja kestus',
+        transcriptLabel: 'Loe video transkriptsiooni',
+        transcript: 'TODO(asutaja): B2B-video transkriptsioon',
+      },
+    },
+
+    pillars: {
+      intro: {
+        eyebrow: '01 — Etalon-metoodika 4 sammast',
+        title: 'Rohkem kui ilus disain — kvaliteetsemad päringud',
+      },
+      items: [
+        {
+          icon: 'sparkles',
+          title: 'Sujuv ja usaldust loov klienditeekond',
+          text: 'Kujundame selge väärtuspakkumise ja takistusteta päringuteekonna nii mobiilis kui arvutis. Otsustaja mõistab sekunditega, miks valida just teid — ja jätab päringu või broneerib kohtumise ilma hõõrdumiseta.',
+        },
+        {
+          icon: 'chart',
+          title: 'Rahvusvaheliste teenusetippude tõestatud loogika',
+          text: 'Võrdleme teie lehte rahvusvaheliste tipptasemel B2B- ja kõrge tehinguväärtusega teenusepakkujate konversioonistandarditega ning rakendame struktuure, mis maandavad vastuväited juba enne esimest kõnet.',
+        },
+        {
+          icon: 'bolt',
+          title: 'Välkkiire laadimine ja töökindel taristu',
+          text: 'Iga lisasekund laadimisajas viib ära maksva reklaamikliki. Ehitame lahendused kaasaegsele pilvetaristule (Core Web Vitals 90+), et leht avaneks mobiilis silmapilkselt ja püsiks alati turvaline.',
+        },
+        {
+          icon: 'clock',
+          title: 'Valmis 14 tööpäevaga, mitte 4 kuuga',
+          text: 'Keskendume B2B- ja teenusettevõtetele, mistõttu meie protsess on täpselt paigas. Tarnime tervikliku, ise hallatava veebilehe nädalatega — nii hakkab investeering kiiresti uusi päringuid tooma.',
+        },
+      ],
+    },
+
+    comparison: {
+      intro: {
+        eyebrow: '02 — Selge erinevus',
+        title: 'Miks B2B CRO-partner, mitte tavaline veebiagentuur?',
+      },
+      them: {
+        title: 'Tavaline veebiagentuur',
+        items: [
+          '2–4 kuud veniv arendus ja lõputud kooskõlastusringid.',
+          'Disain maitse-eelistuste, mitte otsustaja käitumise põhjal.',
+          'Analüütika jääb pealiskaudseks — puudub selgus, kus päringud kaovad.',
+          'Aeglane tavamajutus ja rasked mallid, mis söövad mobiilikonversiooni.',
+          'Vastutus lõpeb lehe üleandmisega — tulemus jääb teie riskiks.',
+        ],
+      },
+      us: {
+        badge: 'Meie',
+        title: 'Veebiaju (B2B CRO ja digikogemus)',
+        items: [
+          { strong: '14 tööpäevaga valmis', text: '— kiire, struktureeritud teostus ilma venimiseta.' },
+          { strong: 'Etalon-metoodika', text: '— müügiargumendid ja päringuvoog, mis toovad kvaliteetseid kliente.' },
+          { strong: 'Täisanalüütika vaikimisi', text: '(GA4 sündmused, klikikaardid, sessioonid ja vormilehtrid).' },
+          { strong: 'Tippkiirus mobiilis', text: '(Core Web Vitals 90+ ja turvaline pilvetaristu).' },
+          { strong: 'Mõõdetav garantii ja igakuine nähtavus', text: '— seisame oma töö tulemuse taga.' },
+        ],
+      },
+      cta: { id: 'b2b_vordlus_audit', label: 'Telli tasuta audit ja näe oma lehe kitsaskohti', href: '#audit' },
+    },
+
+    process: {
+      intro: {
+        eyebrow: '03 — Selge tegevuskava',
+        title: 'Ideest toimiva lahenduseni 14 tööpäevaga',
+      },
+      steps: [
+        {
+          days: 'Päevad 1–3',
+          title: 'Ärianalüüs ja etalon-võrdlus',
+          text: '60-minutiline strateegiasessioon, kõrgeima marginaaliga teenuste ja klientide vastuväidete kaardistamine ning päringulehtri struktuur.',
+        },
+        {
+          days: 'Päevad 4–9',
+          title: 'Arhitektuur ja arendus',
+          text: 'Ehitame uue, mobiilikeskse veebikogemuse, ühendame mugava sisuhalduse (CMS) ning seadistame päringuvormid ja CRM-liidestused.',
+        },
+        {
+          days: 'Päevad 10–12',
+          title: 'Kiirus, SEO ja analüütika',
+          text: 'Seadistame kiire pilvetaristu, 301-suunamised, tehnilise SEO, Core Web Vitals 90+ jõudluse, GA4 ja käitumisanalüütika.',
+        },
+        {
+          days: 'Päevad 13–14+',
+          title: 'Avaldamine ja jätkuv kasv',
+          text: 'Fikseerime baastaseme, koolitame tiimi ning alustame igakuiste terviseraportite ja kvartalipõhiste CRO-parendustega.',
+        },
+      ],
+    },
+
+    calculator: {
+      intro: {
+        eyebrow: '04 — Reaalajas B2B-arvutus',
+        title: 'Kui palju lisakäivet toob parem päringukonversioon?',
+      },
+      inputs: [
+        { id: 'visitors', label: 'Igakuine külastajate arv', min: 500, max: 25000, step: 250, value: 2500, format: 'number' },
+        {
+          id: 'conversion',
+          label: 'Praegune päringute konversioonimäär (%)',
+          min: 0.5,
+          max: 8,
+          step: 0.1,
+          value: 2,
+          format: 'percent',
+          decimals: 1,
+        },
+        { id: 'close', label: 'Päringute sulgemismäär müügiks (%)', min: 10, max: 80, step: 5, value: 30, format: 'percent' },
+        { id: 'deal', label: 'Keskmise kliendi või teenuse väärtus (€)', min: 200, max: 15000, step: 100, value: 1500, format: 'euro' },
+        {
+          id: 'lift',
+          label: 'Oodatav konversiooni kasv (%)',
+          min: 20,
+          max: 60,
+          step: 5,
+          value: 25,
+          format: 'lift',
+          badge: 'Siht alates +20%',
+        },
+      ],
+      units: { percent: '%', currency: '€', plus: '+', perMonth: '/ kuu' },
+      results: {
+        label: 'Prognoositav mõju',
+        badge: '0 € lisakulu reklaamidele',
+        currentLeads: 'Päringuid täna',
+        extraLeads: 'Lisapäringud',
+        currentRevenue: 'Praegune hinnanguline kuukäive veebist',
+        monthlyGain: 'Lisakäive kuus',
+        annualGain: 'Lisakäive aastas',
+      },
+      note: 'Hinnang põhineb teie sisestatud arvudel ega ole tulemuse lubadus.',
+      cta: b2bAuditCta('b2b_kalkulaator_audit'),
+    },
+
+    guarantee: {
+      intro: {
+        eyebrow: '05 — Aus ja mõõdetav garantii',
+        title: 'Seisame oma tulemuste taga — olenemata sellest, kas teil on täna analüütika korras või alustame nullist.',
+      },
+      performance: {
+        label: '1 · Tulemusgarantii (60 päeva)',
+        stat: '+20%',
+        title: 'Kui konversioon ei tõuse 20%, peatame kuutasu.',
+        text: 'Kehtib ettevõtetele, kellel on usaldusväärne GA4 baastase ja vähemalt 1 500 külastajat või 25 päringut kuus. Kui 60 päevaga ei kasva päringute konversioonimäär vähemalt 20% (samaväärse liikluse juures), optimeerime lehte 0 € kuutasuga kuni eesmärgi täitmiseni (kuni 90-päevase lisaperioodi jooksul).',
+      },
+      launch: {
+        label: '2 · Sooritus- ja käivitamisgarantii',
+        title: 'Varasem GA4 puudub või liiklus on väiksem?',
+        lead: 'Siis garanteerime:',
+        items: [
+          '14 tööpäevaga tarne (alates sisendite laekumisest);',
+          'mobiilse kiiruse Core Web Vitals 90+;',
+          'täisanalüütika seadistuse;',
+          'esimese 60 päeva andmepõhise optimeerimisringi 0 € lisatasuga, kui leht ei saavuta kokkulepitud mikrokonversioonide sihti.',
+        ],
+      },
+    },
+
+    pricing: {
+      intro: {
+        eyebrow: '06 — Läbipaistev koostöö',
+        title: 'Selge pakett või teie ärile sobiv rätseplahendus',
+      },
+      packages: [
+        {
+          id: 'b2b-taislahendus',
+          label: 'Põhipakett B2B- ja teenusettevõtetele',
+          featured: true,
+          title: 'Täislahendus ja kasvuhaldus',
+          price: prices.cro,
+          unit: 'ühekordne + km',
+          monthly: {
+            id: 'b2b-kasvuhaldus',
+            title: 'Kasvuhaldus: igakuine raport, haldus ja kvartali CRO',
+            price: prices.b2bCare,
+            text: `+ ${formatPriceRange(prices.b2bCare)} / kuu — igakuine raport, haldus ja kvartali CRO`,
+          },
+          points: [
+            { strong: '14 tööpäevaga valmis', text: 'B2B- või teenuse veebileht + mugav CMS' },
+            'Tippkiirus (Core Web Vitals 90+), turvaline pilvetaristu ja tehniline SEO',
+            'Täisanalüütika (GA4 päringusündmused, klikikaardid, sessioonid, Consent Mode v2)',
+            {
+              strong: `${formatPriceRange(prices.b2bCare)} / kuu sisaldab:`,
+              text: 'igakuist üheleheküljelist tervise- ja päringuraportit, kuni 1 tunni väikemuudatusi kuus, pidevat monitooringut ja kord kvartalis süva-CRO optimeerimisringi',
+            },
+            '60 päeva tulemus- või sooritusgarantii',
+          ],
+          cta: b2bAuditCta('b2b_hinnad_audit', 'Alusta tasuta etalon-auditiga'),
+          primary: true,
+        },
+        {
+          id: 'b2b-ratseplahendus',
+          label: 'Paindlik koostöö',
+          title: 'Isikustatud pakkumine teie ärile',
+          priceText: 'Rätseplahendus',
+          note: 'Skoop, ajakava ja hinnastus vastavalt teie tegelikule vajadusele.',
+          text: 'Oleme paindlikud — iga teenusäri on erinev. Kui te ei vaja täielikku uut veebilehte, vaid näiteks teravat kampaania maandumislehte, erikalkulaatorit, mitmekeelset lahendust või teistsugust koostöömudelit, võtke meiega ühendust ja koostame pakkumise, mis sobib just teie ärile.',
+          points: [
+            'Kõrge konversiooniga reklaami-maandumislehed (Google Ads / Meta)',
+            'Interaktiivsed hinnakalkulaatorid, broneerimissüsteemid ja CRM-liidestused',
+            'Paindlik maksegraafik ja skoop vastavalt ettevõtte kasvuetapile',
+          ],
+          cta: { id: 'b2b_hinnad_pakkumine', label: 'Võta ühendust ja küsi isikustatud pakkumist', href: '#audit' },
+        },
+      ],
+    },
+
+    faq: {
+      intro: {
+        eyebrow: '07 — Selged vastused',
+        title: 'Korduma kippuvad küsimused',
+      },
+      contactLead: 'Ei leidnud vastust? Kirjutage meile:',
+      items: [
+        {
+          id: 'b2b-14-paeva',
+          question: 'Kuidas te suudate kvaliteetse lahenduse tarnida 14 tööpäevaga?',
+          answer:
+            'Keskendume B2B- ja teenusettevõtetele. Tuginedes Etalon-metoodikale kasutame läbiproovitud CRO-arhitektuuri, et kulutada aeg müügiloogikale ja teostusele, mitte nädalatepikkustele koosolekutele. 14 tööpäeva loendur algab vajalike sisendite ja ligipääsude kättesaamisest.',
+        },
+        {
+          id: 'b2b-kuupakett',
+          question: `Mida täpselt sisaldab ${formatPriceRange(prices.b2bCare)} / kuu püsipakett?`,
+          answer:
+            'Igal kuul saate üheleheküljelise tervise- ja päringuraporti (liiklus, päringute arv, konversioonimäär, mobiilne kiirus ja töökindlus), tehnilise halduse ja turvalisuse ning kuni 1 tunni väiksemaid sisu- või CTA-muudatusi. Kord kvartalis analüüsime 20–30 kasutajasessiooni, räägime teie müügijuhiga päringute kvaliteedist ja viime sisse 1–2 suure mõjuga CRO-parendust.',
+        },
+        {
+          id: 'b2b-sisuhaldus',
+          question: 'Kas saame lehel tekste, teenuseid ja hindu hiljem ise muuta?',
+          answer:
+            'Jah. Seome iga B2B- ja teenuselehe mugava ning kaasaegse sisuhaldusega (CMS), nii et teie meeskond saab tekste, pilte, teenusekirjeldusi, referentse ja kampaaniaid igal ajal ise uuendada.',
+        },
+        {
+          id: 'b2b-garantii',
+          question: 'Kuidas garantii töötab, kui meil pole täna korralikku GA4 analüütikat?',
+          answer:
+            'Kui varasem 60-päevane baastase on GA4-s olemas (vähemalt 1 500 külastajat või 25 päringut kuus), kehtib otsene +20% konversioonigarantii (0 € kuutasu kuni tulemuseni). Kui varasem mõõtmine puudub, kehtib sooritus- ja käivitamisgarantii: garanteerime 14 tööpäeva tarne, Core Web Vitals 90+ kiiruse, täisanalüütika ja esimese 60 päeva andmepõhise optimeerimisringi 0 € lisatasuga.',
+        },
+        {
+          id: 'b2b-audit',
+          question: 'Mida sisaldab tasuta etalon-audit ja videoülevaade?',
+          answer:
+            '48 tunni jooksul saadame teile 2–3 suurimat päringuleket teie praegusel veebilehel koos 90–120-sekundilise personaalse videoülevaatega. Kui näete ideedes väärtust ja soovite edasi liikuda, koostame järgmise sammuna ka uue avalehe visuaalse prototüübi.',
+        },
+      ],
+    },
+
+    leadForm: {
+      intro: {
+        eyebrow: '08 — Järgmine samm',
+        title: 'Telli tasuta etalon-audit või küsi isikustatud pakkumist',
+        lead: 'Näitame personaalses videos, kus teie veebileht täna päringuid kaotab ja kuidas sama reklaamieelarvega rohkem kliente saada.',
+      },
+      points: [
+        '100% tasuta, valmib 48 tunni jooksul',
+        '2–3 suurimat päringuleket teie praegusel veebilehel',
+        '90–120-sekundiline personaalne videoülevaade',
+        'Ilma kohustusteta',
+      ],
+      submit: { id: 'b2b_form_submit', label: 'Saa tasuta etalon-audit ja videoülevaade' },
+      formId: 'b2b-etalon-audit',
+      thanksHref: '/b2b/aitah',
+      backHref: '/b2b/#audit',
+    },
+
+    thanks: {
+      page: {
+        title: 'Aitäh — auditi päring jõudis kohale | Veebiaju',
+        description:
+          'Teie tasuta etalon-auditi päring jõudis Veebiajuni. Saadame 48 tunni jooksul 2–3 suurimat päringuleket koos personaalse videoülevaatega.',
+      },
+      title: 'Aitäh! Teie päring jõudis kohale.',
+      lead: 'Vaatame teie veebilehe üle ja saadame 48 tunni jooksul teie e-postile etalon-auditi ja personaalse videoülevaate.',
+      responseTime: '48 tunni jooksul',
+      nextLabel: 'Mis edasi',
+      steps: [
+        'Vaatame teie veebilehe ja sisestatud andmed läbi.',
+        'Saadame 48 tunni jooksul 2–3 suurimat päringuleket koos 90–120-sekundilise videoülevaatega.',
+        'Kui näete ideedes väärtust, koostame järgmise sammuna uue avalehe visuaalse prototüübi.',
+      ],
+      guarantee: { id: 'b2b_thanks_garantii', label: 'Loe, kuidas garantii toimib', href: '/b2b/#garantii' },
+      home: { id: 'b2b_thanks_home', label: 'Tagasi lehele', href: '/b2b/' },
+    },
   },
 };

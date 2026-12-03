@@ -1,0 +1,88 @@
+---
+/** B2B (#kuidas): 14-tööpäevane tegevuskava neljas etapis. Sama kaardimuster mis avalehe süsteemisektsioonis. */
+import SectionEyebrow from '../../SectionEyebrow.astro';
+import ServiceCard from '../../ServiceCard.astro';
+import { site } from '../../../content/site.et';
+
+const { process } = site.b2b;
+---
+
+<section id="kuidas" class="section" data-section="kuidas" aria-labelledby="kuidas-title">
+  <div class="container">
+    <SectionEyebrow>{process.intro.eyebrow}</SectionEyebrow>
+    <h2 id="kuidas-title">{process.intro.title}</h2>
+    <ol class="section-body steps">
+      {
+        process.steps.map((step, index) => (
+          <ServiceCard as="li">
+            <div class="step__head">
+              <span class="step__number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <SectionEyebrow>{step.days}</SectionEyebrow>
+            </div>
+            <h3 class="step__title">{step.title}</h3>
+            <p class="step__text">{step.text}</p>
+          </ServiceCard>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* 1, 2 või 4 veergu — neli etappi ei jää kunagi 3 + 1 paigutusse. */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .step__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .step__head :global(.eyebrow) {
+    margin-bottom: 0;
+  }
+
+  .step__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-button);
+    height: var(--icon-button);
+    border-radius: var(--radius-pill);
+    background: var(--violet-tint);
+    color: var(--violet-strong);
+    font-family: var(--font-mono);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .step__title {
+    margin-top: var(--space-md);
+  }
+
+  .step__text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+</style>

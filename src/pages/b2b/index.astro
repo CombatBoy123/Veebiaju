@@ -1,0 +1,61 @@
+---
+/**
+ * B2B- ja teenusettevõtete maandumisleht (/b2b/). Sisu: site.b2b (asutajate B2B-prototüüp, ümber ehitatud
+ * Astro komponentideks ja DESIGN.md tokenitega). Päis, jalus, hero, KKK ja vorm on ühised avalehega.
+ */
+import type { ComponentProps } from 'astro/types';
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/sections/Hero.astro';
+import Pillars from '../../components/sections/b2b/Pillars.astro';
+import B2bComparison from '../../components/sections/b2b/B2bComparison.astro';
+import Process from '../../components/sections/b2b/Process.astro';
+import RoiCalculator from '../../components/sections/b2b/RoiCalculator.astro';
+import TwoTierGuarantee from '../../components/sections/b2b/TwoTierGuarantee.astro';
+import B2bPricing from '../../components/sections/b2b/B2bPricing.astro';
+import Faq from '../../components/sections/Faq.astro';
+import LeadForm from '../../components/sections/LeadForm.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { site, type CheckItem } from '../../content/site.et';
+
+type ServiceLd = NonNullable<ComponentProps<typeof JsonLd>['services']>[number];
+
+const { b2b } = site;
+const pointText = (point: CheckItem) => (typeof point === 'string' ? point : `${point.strong} ${point.text}`);
+
+// JSON-LD: täislahendus (ühekordne hind) ja selle kuutasu eraldi teenusena; rätseplahendusel hinda pole.
+const services: ServiceLd[] = b2b.pricing.packages.flatMap((pkg) => {
+  const list: ServiceLd[] = [];
+  if (pkg.price) {
+    list.push({
+      id: pkg.id,
+      title: pkg.title,
+      description: pkg.note ?? pkg.points.map(pointText).join(', '),
+      price: pkg.price,
+      billing: 'once',
+    });
+  }
+  if (pkg.monthly) {
+    list.push({
+      id: pkg.monthly.id,
+      title: pkg.monthly.title,
+      description: pkg.monthly.text,
+      price: pkg.monthly.price,
+      billing: 'monthly',
+    });
+  }
+  return list;
+});
+---
+
+<Base title={b2b.page.title} description={b2b.page.description} nav={b2b.nav} headerCta={b2b.headerCta}>
+  <JsonLd slot="head" path="/b2b/" services={services} faq={b2b.faq.items} />
+  <Hero content={b2b.hero} />
+  <Pillars />
+  <B2bComparison />
+  <Process />
+  <RoiCalculator />
+  <TwoTierGuarantee />
+  <B2bPricing />
+  <Faq content={b2b.faq} />
+  <LeadForm variant={b2b.leadForm} />
+</Base>

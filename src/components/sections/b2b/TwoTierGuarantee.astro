@@ -1,0 +1,83 @@
+---
+/**
+ * B2B (#garantii): kahetasandiline garantii heledatel kaartidel (DESIGN.md: tumedaid sektsioone ei ole).
+ * Oranž ainult garantii „+20%“ juures (CLAUDE.md lubatud koht).
+ */
+import SectionEyebrow from '../../SectionEyebrow.astro';
+import CheckList from '../../CheckList.astro';
+import { site } from '../../../content/site.et';
+
+const { guarantee } = site.b2b;
+const { performance, launch } = guarantee;
+---
+
+<section id="garantii" class="section" data-section="garantii" aria-labelledby="garantii-title">
+  <div class="container">
+    <SectionEyebrow>{guarantee.intro.eyebrow}</SectionEyebrow>
+    <h2 id="garantii-title">{guarantee.intro.title}</h2>
+    <div class="section-body tiers">
+      <article class="tier">
+        <p class="tier__label">{performance.label}</p>
+        <p class="tier__stat">{performance.stat}</p>
+        <h3 class="tier__title">{performance.title}</h3>
+        <p class="tier__text">{performance.text}</p>
+      </article>
+      <article class="tier">
+        <p class="tier__label">{launch.label}</p>
+        <h3 class="tier__title">{launch.title}</h3>
+        <p class="tier__text">{launch.lead}</p>
+        <div class="tier__list">
+          <CheckList items={launch.items} size="md" />
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+    gap: var(--space-lg);
+  }
+
+  .tier {
+    padding: var(--space-card-lg);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .tier__label {
+    color: var(--body);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .tier__stat {
+    margin-top: var(--space-xs);
+    color: var(--primary);
+    font-family: var(--font-head);
+    font-size: var(--type-stat-size);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-none);
+  }
+
+  .tier__title {
+    margin-top: var(--space-md);
+  }
+
+  .tier__text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+
+  .tier__list {
+    margin-top: var(--space-md);
+  }
+</style>

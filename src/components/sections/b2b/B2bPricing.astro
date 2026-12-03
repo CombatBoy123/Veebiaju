@@ -1,0 +1,109 @@
+---
+/**
+ * B2B (#hinnad): täislahendus + kuutasu ja rätseplahendus. Hinnad tulevad site.et.ts-ist (sama allikas mis JSON-LD).
+ * Esiletõstetud kaart = DESIGN.md Featured card; oranž nupp ainult põhipaketil.
+ */
+import SectionEyebrow from '../../SectionEyebrow.astro';
+import ServiceCard from '../../ServiceCard.astro';
+import CheckList from '../../CheckList.astro';
+import PrimaryButton from '../../PrimaryButton.astro';
+import SecondaryLink from '../../SecondaryLink.astro';
+import { site, formatPriceRange } from '../../../content/site.et';
+
+const { pricing } = site.b2b;
+---
+
+<section id="hinnad" class="section" data-section="hinnad" aria-labelledby="hinnad-title">
+  <div class="container">
+    <SectionEyebrow>{pricing.intro.eyebrow}</SectionEyebrow>
+    <h2 id="hinnad-title">{pricing.intro.title}</h2>
+    <div class="section-body plans">
+      {
+        pricing.packages.map((pkg) => (
+          <ServiceCard featured={pkg.featured} elevated={!pkg.featured} badge={pkg.featured ? pkg.label : undefined}>
+            <div class="pkg">
+              {!pkg.featured && <SectionEyebrow>{pkg.label}</SectionEyebrow>}
+              <h3>{pkg.title}</h3>
+              <p class="pkg__price">
+                {pkg.price ? formatPriceRange(pkg.price) : pkg.priceText}
+                {pkg.unit && <span class="pkg__unit">{pkg.unit}</span>}
+              </p>
+              {pkg.monthly && <p class="pkg__monthly">{pkg.monthly.text}</p>}
+              {pkg.note && <p class="pkg__note">{pkg.note}</p>}
+              {pkg.text && <p class="pkg__text">{pkg.text}</p>}
+              <div class="pkg__points">
+                <CheckList items={pkg.points} />
+              </div>
+              <div class="pkg__cta">
+                {pkg.primary ? (
+                  <PrimaryButton href={pkg.cta.href} ctaId={pkg.cta.id} block>
+                    {pkg.cta.label}
+                  </PrimaryButton>
+                ) : (
+                  <SecondaryLink href={pkg.cta.href} ctaId={pkg.cta.id}>
+                    {pkg.cta.label}
+                  </SecondaryLink>
+                )}
+              </div>
+            </div>
+          </ServiceCard>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-wide)), 1fr));
+    gap: var(--space-lg);
+  }
+
+  .pkg {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .pkg__price {
+    margin-top: var(--space-md);
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-size: var(--type-price-size);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  .pkg__unit {
+    margin-left: var(--space-2xs);
+    color: var(--body);
+    font-family: var(--font-body);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: normal;
+  }
+
+  .pkg__monthly {
+    margin-top: var(--space-xs);
+    color: var(--ink);
+    font-size: var(--type-body-size);
+    font-weight: var(--weight-semibold);
+  }
+
+  .pkg__note,
+  .pkg__text {
+    margin-top: var(--space-sm);
+    font-size: var(--type-body-size);
+  }
+
+  .pkg__points {
+    margin-top: var(--space-lg);
+  }
+
+  .pkg__cta {
+    margin-top: auto;
+    padding-top: var(--space-xl);
+  }
+</style>
