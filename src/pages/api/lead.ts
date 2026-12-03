@@ -5,7 +5,7 @@
  * arti@veebiaju.ee; vastus { ok: false } loetakse ebaõnnestunuks (Apps Script vastab vea korral ikka 200-ga).
  * Brauseri fetch (Accept: application/json) saab JSON-vastuse { ok, message }, et leht näitaks kinnitust kohe;
  * ilma JavaScriptita saadetud vorm suunatakse 303 lehele /aitah või saab lihtsa vealehe.
- * Spämmikaitse: meepott „firma“ ja minimaalne täitmisaeg 3 s (väli „ts“), CAPTCHA-t ei kasutata.
+ * Spämmikaitse: meepott „firma“ ja minimaalne täitmisaeg 3 s (väli „kestus“), CAPTCHA-t ei kasutata.
  */
 import type { APIRoute } from 'astro';
 import { LEAD_WEBHOOK_URL } from 'astro:env/server';
@@ -68,9 +68,12 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const value = (key: string): string => String(data.get(key) ?? '').trim();
 
   // Spämmikaitse: täidetud meepott või liiga kiire täitmine → näiline edu, andmeid edasi ei saadeta.
+  // „kestus“ = vormil veedetud aeg millisekundites, mõõdetud brauseri enda kellaga (performance.now()); serveri
+  // kellaga ei võrrelda, sest külastaja seadme kellaaeg võib olla vale. Puuduv väli (JS-ita vorm või vanem
+  // vahemälus leht) ei blokeeri; olemasolev, kuid mitte-numbriline või liiga väike väärtus blokeerib.
   if (value('firma') !== '') return success();
-  const startedAt = Number(value('ts'));
-  if (startedAt > 0 && Date.now() - startedAt < MIN_FILL_MS) return success();
+  const fillTime = value('kestus');
+  if (fillTime !== '' && !(Number(fillTime) >= MIN_FILL_MS)) return success();
 
   const input: AuditRequest = {
     name: value('nimi'),
