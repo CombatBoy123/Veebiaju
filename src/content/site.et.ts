@@ -1016,13 +1016,14 @@ export const site: SiteContent = {
         id: 'kupsised',
         title: '4. Küpsised ja analüütika',
         paragraphs: [
-          'Vaikimisi on kõik analüütikaküpsised välja lülitatud (Google Consent Mode v2). Google Analytics 4 ja Microsoft Clarity laaditakse alles siis, kui olete valinud „Nõustun kõigiga“. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
+          'Vaikimisi on kõik analüütikaküpsised välja lülitatud (Google Consent Mode v2). Google Tag Manager, Google Analytics 4 ja Microsoft Clarity laaditakse alles siis, kui olete valinud „Nõustun kõigiga“. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
         ],
         table: {
           caption: 'Kasutatavad küpsised ja teenused',
           headers: ['Kategooria', 'Teenus', 'Eesmärk', 'Alus'],
           rows: [
             ['Hädavajalik', 'Nõusolekuhaldur', 'Teie küpsisevaliku meelespidamine', 'Õigustatud huvi'],
+            ['Analüütika', 'Google Tag Manager', 'Mõõtmiskoodide laadimine ja haldus', 'Nõusolek'],
             ['Analüütika', 'Google Analytics 4', 'Külastuste ja päringute mõõtmine', 'Nõusolek'],
             ['Analüütika', 'Microsoft Clarity', 'Klikikaardid ja sessioonide salvestused', 'Nõusolek'],
             ['Ajabroneering', 'Calendly', 'Kõne aja broneerimine (laaditakse alles klõpsul)', 'Lepingueelne, teie taotlusel'],
@@ -1034,7 +1035,7 @@ export const site: SiteContent = {
         id: 'edastamine',
         title: '5. Kellele andmeid edastame',
         paragraphs: [
-          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Cloudflare), päringute töövoog, e-posti teenus, ajabroneering (Calendly), Google (GA4) ja Microsoft (Clarity).',
+          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Cloudflare), päringute töövoog, e-posti teenus, ajabroneering (Calendly), Google (Tag Manager, GA4) ja Microsoft (Clarity).',
         ],
         todos: ['TODO(asutaja): volitatud töötlejate täpne nimekiri, asukohad ja kaitsemeetmed EMP-väliseks edastuseks'],
       },
@@ -1085,7 +1086,7 @@ export const site: SiteContent = {
   consent: {
     title: 'Küpsised ja analüütika',
     description:
-      'Kasutame analüütikat (Google Analytics 4 ja Microsoft Clarity) ainult teie nõusolekul, et mõista, kuidas lehte kasutatakse, ja seda paremaks teha.',
+      'Kasutame analüütikat (Google Tag Manager, Google Analytics 4 ja Microsoft Clarity) ainult teie nõusolekul, et mõista, kuidas lehte kasutatakse, ja seda paremaks teha.',
     privacyLink: { label: 'Loe lähemalt privaatsuspoliitikast', href: '/privaatsus' },
     acceptAll: 'Nõustun kõigiga',
     rejectAll: 'Keeldun',
@@ -1097,7 +1098,7 @@ export const site: SiteContent = {
     necessaryText: 'Vajalikud lehe toimimiseks ja teie küpsisevaliku meelespidamiseks. Neid ei saa välja lülitada.',
     analyticsTitle: 'Analüütika',
     analyticsText:
-      'Google Analytics 4 ja Microsoft Clarity aitavad mõista, kuidas lehte kasutatakse (külastused, klikid, sessioonide salvestused). Laaditakse ainult teie nõusolekul.',
+      'Google Analytics 4 ja Microsoft Clarity aitavad mõista, kuidas lehte kasutatakse (külastused, klikid, sessioonide salvestused). Mõõtmiskoode haldame Google Tag Manageriga. Kõik laaditakse ainult teie nõusolekul.',
   },
 
   footer: {

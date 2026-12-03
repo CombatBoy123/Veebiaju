@@ -23,6 +23,8 @@ export default defineConfig({
   env: {
     schema: {
       LEAD_WEBHOOK_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Google Tag Manageri konteiner; laaditakse alles analüütikanõusoleku järel (scripts/consent.ts).
+      PUBLIC_GTM_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_GA4_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_CLARITY_ID: envField.string({ context: 'client', access: 'public', optional: true }),
     },
