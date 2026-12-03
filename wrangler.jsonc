@@ -2,10 +2,15 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Cloudflare Worker, mis serveerib veebiaju.ee. Workers Builds: haru main → `wrangler deploy` (toodang),
   // teised harud → `wrangler preview` (eelvaade). Domeen veebiaju.ee on seotud Cloudflare'i paneelis.
-  // @astrojs/cloudflare lisab buildi ajal ise Workeri sisendi, ASSETS- ja SESSION-sidumise (dist/server/wrangler.json).
+  // @astrojs/cloudflare lisab buildi ajal ise Workeri sisendi ja ASSETS-sidumise (dist/server/wrangler.json).
   "name": "veebiaju",
   "compatibility_date": "2026-11-29",
   "observability": { "enabled": true },
-  // `wrangler preview` nõuab seda plokki; tühi plokk = eelvaated kasutavad samu seadeid mis toodang.
-  "previews": {}
+  // Astro sessioonide KV (adapteri vaikimisi sidumine SESSION). Olemasolev nimeruum „veebiaju-session“;
+  // `wrangler preview` ei loo nimeruumi ise, seega ID on kirjas.
+  "kv_namespaces": [{ "binding": "SESSION", "id": "242ea4bdfe0b4fe9949d749101a37944" }],
+  // `wrangler preview` nõuab seda plokki. Sidumised ei pärandu ülemiselt tasemelt, seega KV on siin uuesti.
+  "previews": {
+    "kv_namespaces": [{ "binding": "SESSION", "id": "242ea4bdfe0b4fe9949d749101a37944" }]
+  }
 }
