@@ -1,6 +1,8 @@
 /**
  * Päringuvormi vastuvõtt (jookseb Cloudflare Workeris): avalehe etalon-auditi vorm.
- * POST → serveripoolne valideerimine → JSON n8n webhookile (LEAD_WEBHOOK_URL), võtmega form: "b2b-etalon-audit".
+ * POST → serveripoolne valideerimine → JSON webhookile (LEAD_WEBHOOK_URL), võtmega form: "b2b-etalon-audit".
+ * Webhook on Google Apps Script (integrations/lead-to-email.gs), mis saadab kõik väljad e-kirjaga aadressile
+ * arti@veebiaju.ee; vastus { ok: false } loetakse ebaõnnestunuks (Apps Script vastab vea korral ikka 200-ga).
  * Brauseri fetch (Accept: application/json) saab JSON-vastuse { ok, message }, et leht näitaks kinnitust kohe;
  * ilma JavaScriptita saadetud vorm suunatakse 303 lehele /aitah või saab lihtsa vealehe.
  * Spämmikaitse: meepott „firma“ ja minimaalne täitmisaeg 3 s (väli „ts“), CAPTCHA-t ei kasutata.
@@ -13,7 +15,8 @@ import { validateAuditRequest, type AuditError, type AuditRequest } from '../../
 export const prerender = false;
 
 const MIN_FILL_MS = 3000;
-const WEBHOOK_TIMEOUT_MS = 10000;
+// Apps Scripti külmkäivitus ja kirja saatmine võivad võtta mitu sekundit.
+const WEBHOOK_TIMEOUT_MS = 15000;
 const { form, serverPages } = site.leadForm;
 const auditForm = site.b2b.leadForm;
 
@@ -100,6 +103,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
       signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`Webhook vastas staatusega ${response.status}`);
+    // Apps Script annab saatmise tulemuse JSON-is; muu vastus (nt n8n tekst) loetakse eduks staatuse järgi.
+    const reply: unknown = await response.json().catch(() => null);
+    if (reply && typeof reply === 'object' && (reply as { ok?: unknown }).ok === false) {
+      throw new Error(`Webhook teatas veast: ${JSON.stringify(reply)}`);
+    }
   } catch (error) {
     console.error('[lead] Päringu edastamine ebaõnnestus:', error);
     return failed();
