@@ -1,0 +1,45 @@
+---
+/**
+ * Google Consent Mode v2 ja Google'i silt <head>-i alguses (asutaja otsus 2026-12-03: silt laaditakse kohe,
+ * mitte alles nõusoleku järel).
+ * - Vaikimisi on kõik keelatud: enne nõusolekut küpsiseid ei salvestata, Google saab ainult küpsisevabu signaale.
+ * - Kui külastaja on varem analüütikaga nõustunud (vanilla-cookieconsent'i `cc_cookie`), on analytics_storage
+ *   lubatud juba enne esimest lehevaatamist.
+ * - Nõusoleku muutmine ja Microsoft Clarity (laaditakse endiselt alles nõusoleku järel): scripts/consent.ts.
+ * - Kui PUBLIC_GTM_ID on olemas, laaditakse ainult GTM (GA4 on konteineris); muidu PUBLIC_GA4_ID korral gtag.js.
+ */
+import { PUBLIC_GA4_ID, PUBLIC_GTM_ID } from 'astro:env/client';
+
+const tagSrc = PUBLIC_GTM_ID
+  ? `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(PUBLIC_GTM_ID)}`
+  : PUBLIC_GA4_ID
+    ? `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(PUBLIC_GA4_ID)}`
+    : undefined;
+const ga4ConfigId = !PUBLIC_GTM_ID && PUBLIC_GA4_ID ? PUBLIC_GA4_ID : undefined;
+---
+
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    window.dataLayer.push(arguments);
+  }
+  (function () {
+    var analyticsGranted = false;
+    try {
+      var stored = document.cookie.match(/(?:^|;\s*)cc_cookie=([^;]+)/);
+      analyticsGranted = !!stored && JSON.parse(decodeURIComponent(stored[1])).categories.indexOf('analytics') !== -1;
+    } catch (error) {
+      analyticsGranted = false;
+    }
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: analyticsGranted ? 'granted' : 'denied',
+      wait_for_update: 500,
+    });
+  })();
+  gtag('js', new Date());
+</script>
+{tagSrc && <script is:inline async src={tagSrc} />}
+{ga4ConfigId && <script is:inline set:html={`gtag('config', ${JSON.stringify(ga4ConfigId)});`} />}

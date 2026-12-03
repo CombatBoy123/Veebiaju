@@ -1016,20 +1016,23 @@ export const site: SiteContent = {
         id: 'kupsised',
         title: '4. Küpsised ja analüütika',
         paragraphs: [
-          'Vaikimisi on kõik analüütikaküpsised välja lülitatud (Google Consent Mode v2). Google Tag Manager, Google Analytics 4 ja Microsoft Clarity laaditakse alles siis, kui olete valinud „Nõustun kõigiga“. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
+          'Vaikimisi on kõik analüütika- ja reklaamiküpsised välja lülitatud (Google Consent Mode v2). Google Tag Manager laaditakse iga lehega, kuid enne teie nõusolekut ei salvesta Google teie seadmesse küpsiseid ja saab ainult küpsisevabu signaale (nt lehe avamine ja teie nõusoleku olek). Google Analytics 4 küpsised ja Microsoft Clarity lülituvad sisse alles siis, kui olete valinud „Nõustun kõigiga“. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
         ],
         table: {
           caption: 'Kasutatavad küpsised ja teenused',
           headers: ['Kategooria', 'Teenus', 'Eesmärk', 'Alus'],
           rows: [
             ['Hädavajalik', 'Nõusolekuhaldur', 'Teie küpsisevaliku meelespidamine', 'Õigustatud huvi'],
-            ['Analüütika', 'Google Tag Manager', 'Mõõtmiskoodide laadimine ja haldus', 'Nõusolek'],
-            ['Analüütika', 'Google Analytics 4', 'Külastuste ja päringute mõõtmine', 'Nõusolek'],
+            ['Analüütika', 'Google Tag Manager', 'Mõõtmiskoodide laadimine ja haldus (iga lehega)', 'Küpsised nõusolekul'],
+            ['Analüütika', 'Google Analytics 4', 'Külastuste ja päringute mõõtmine (enne nõusolekut küpsisevabalt)', 'Küpsised nõusolekul'],
             ['Analüütika', 'Microsoft Clarity', 'Klikikaardid ja sessioonide salvestused', 'Nõusolek'],
             ['Ajabroneering', 'Calendly', 'Kõne aja broneerimine (laaditakse alles klõpsul)', 'Lepingueelne, teie taotlusel'],
           ],
         },
-        todos: ['TODO(asutaja): küpsiste nimed ja säilitusajad'],
+        todos: [
+          'TODO(asutaja): küpsiste nimed ja säilitusajad',
+          'TODO(asutaja): küpsisevabade Google’i signaalide (enne nõusolekut) õiguslik alus — kinnitada juristiga',
+        ],
       },
       {
         id: 'edastamine',
@@ -1086,7 +1089,7 @@ export const site: SiteContent = {
   consent: {
     title: 'Küpsised ja analüütika',
     description:
-      'Kasutame analüütikat (Google Tag Manager, Google Analytics 4 ja Microsoft Clarity) ainult teie nõusolekul, et mõista, kuidas lehte kasutatakse, ja seda paremaks teha.',
+      'Analüütikaküpsiseid (Google Analytics 4, Microsoft Clarity) kasutame ainult teie nõusolekul, et mõista, kuidas lehte kasutatakse, ja seda paremaks teha. Ilma nõusolekuta saadab Google Tag Manager ainult küpsisevabu signaale.',
     privacyLink: { label: 'Loe lähemalt privaatsuspoliitikast', href: '/privaatsus' },
     acceptAll: 'Nõustun kõigiga',
     rejectAll: 'Keeldun',
@@ -1098,7 +1101,7 @@ export const site: SiteContent = {
     necessaryText: 'Vajalikud lehe toimimiseks ja teie küpsisevaliku meelespidamiseks. Neid ei saa välja lülitada.',
     analyticsTitle: 'Analüütika',
     analyticsText:
-      'Google Analytics 4 ja Microsoft Clarity aitavad mõista, kuidas lehte kasutatakse (külastused, klikid, sessioonide salvestused). Mõõtmiskoode haldame Google Tag Manageriga. Kõik laaditakse ainult teie nõusolekul.',
+      'Google Analytics 4 ja Microsoft Clarity aitavad mõista, kuidas lehte kasutatakse (külastused, klikid, sessioonide salvestused). Mõõtmiskoode haldame Google Tag Manageriga: see laaditakse iga lehega, kuid küpsised ja Clarity lülituvad sisse ainult teie nõusolekul.',
   },
 
   footer: {

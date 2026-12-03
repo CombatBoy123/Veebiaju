@@ -1,17 +1,18 @@
 /**
- * Küpsisebänner (vanilla-cookieconsent) ja Google Consent Mode v2.
- * Vaikimisi on kõik keelatud (Base.astro ja index.astro <head>). Google Tag Manager (või selle puudumisel GA4)
- * ja Microsoft Clarity laaditakse alles nõusoleku järel ja ainult siis, kui vastav ID on keskkonnamuutujas olemas.
+ * Küpsisebänner (vanilla-cookieconsent) ja Google Consent Mode v2 nõusoleku muutused.
+ * Google'i silt (GTM või GA4) laaditakse kohe <head>-is vaikimisi keelatud nõusolekuga (components/GoogleTag.astro);
+ * siin ainult lubatakse või keelatakse analytics_storage. Microsoft Clarity laaditakse alles nõusoleku järel ja
+ * ainult siis, kui PUBLIC_CLARITY_ID on olemas.
  */
 import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import { acceptedCategory, run } from 'vanilla-cookieconsent';
-import { PUBLIC_CLARITY_ID, PUBLIC_GA4_ID, PUBLIC_GTM_ID } from 'astro:env/client';
+import { PUBLIC_CLARITY_ID } from 'astro:env/client';
 import type { ConsentTexts } from '../content/site.et';
 import { gtag } from './analytics';
 
 export type { ConsentTexts };
 
-let analyticsLoaded = false;
+let clarityLoaded = false;
 
 function loadScript(src: string): void {
   const script = document.createElement('script');
@@ -22,19 +23,8 @@ function loadScript(src: string): void {
 
 function enableAnalytics(): void {
   gtag('consent', 'update', { analytics_storage: 'granted' });
-  if (analyticsLoaded) return;
-  analyticsLoaded = true;
-
-  if (PUBLIC_GTM_ID) {
-    // Google Tag Manager (Google'i juhendi järgi: gtm.js + gtag('js')). GA4 jm sildid seadistatakse konteineris,
-    // seepärast eraldi gtag.js-i ei laadita — lehel on ainult üks Google'i silt.
-    gtag('js', new Date());
-    loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(PUBLIC_GTM_ID)}`);
-  } else if (PUBLIC_GA4_ID) {
-    loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(PUBLIC_GA4_ID)}`);
-    gtag('js', new Date());
-    gtag('config', PUBLIC_GA4_ID);
-  }
+  if (clarityLoaded) return;
+  clarityLoaded = true;
 
   if (PUBLIC_CLARITY_ID) {
     type Clarity = ((...args: unknown[]) => void) & { q?: unknown[] };
@@ -48,7 +38,8 @@ function enableAnalytics(): void {
 }
 
 function disableAnalytics(): void {
-  // Juba laaditud skriptid jäävad selle lehe lõpuni; järgmisel lehelaadimisel neid enam ei laadita.
+  // Google'i silt jääb, kuid salvestab küpsiseid uuesti alles nõusoleku järel. Juba laaditud Clarity jääb selle
+  // lehe lõpuni; järgmisel lehelaadimisel seda enam ei laadita.
   gtag('consent', 'update', { analytics_storage: 'denied' });
 }
 
