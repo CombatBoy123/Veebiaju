@@ -1,9 +1,0 @@
-# Netlify ehitusseaded. Astro adapter (@astrojs/netlify) loob vormi serverifunktsiooni (/api/lead) ise.
-# Keskkonnamuutujad (LEAD_WEBHOOK_URL, PUBLIC_GA4_ID, PUBLIC_CLARITY_ID) määra Netlify site settings → Environment variables.
-[build]
-  command = "npm run build"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "24"
-  ASTRO_TELEMETRY_DISABLED = "1"

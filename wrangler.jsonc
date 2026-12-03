@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker, mis serveerib veebiaju.ee. Workers Builds: haru main → `wrangler deploy` (toodang),
+  // teised harud → `wrangler preview` (eelvaade). Domeen veebiaju.ee on seotud Cloudflare'i paneelis.
+  // @astrojs/cloudflare lisab buildi ajal ise Workeri sisendi, ASSETS- ja SESSION-sidumise (dist/server/wrangler.json).
+  "name": "veebiaju",
+  "compatibility_date": "2026-11-29",
+  "observability": { "enabled": true },
+  // `wrangler preview` nõuab seda plokki; tühi plokk = eelvaated kasutavad samu seadeid mis toodang.
+  "previews": {}
+}

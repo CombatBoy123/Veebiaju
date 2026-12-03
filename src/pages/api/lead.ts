@@ -1,5 +1,5 @@
 /**
- * Päringuvormi vastuvõtt (Netlify serverifunktsioon).
+ * Päringuvormi vastuvõtt (jookseb Cloudflare Workeris).
  * Tavaline POST → serveripoolne valideerimine → JSON n8n webhookile (LEAD_WEBHOOK_URL) → 303 /aitah.
  * B2B-lehe vorm (peidetud väli vorm = site.b2b.leadForm.formId) suunab lehele /b2b/aitah ja lisab andmetele
  * võtme `form`, et n8n eristaks päringu allikat. Avalehe päringu andmed on muutmata kujul.

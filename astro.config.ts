@@ -1,14 +1,14 @@
 import { defineConfig, envField } from 'astro/config';
-import netlify from '@astrojs/netlify';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { site } from './src/content/site.et';
 
 export default defineConfig({
   // Domeen tuleb failist src/content/site.et.ts (seal TODO(asutaja)).
   site: site.url,
-  // Netlify: lehed on staatilised, ainult /api/lead jookseb serverifunktsioonina.
-  // Pildid optimeeritakse buildi ajal (AVIF/WebP), mitte Netlify pildi-CDN-is.
-  adapter: netlify({ imageCDN: false }),
+  // Cloudflare Workers (veebiaju.ee): lehed on staatilised, ainult /api/lead jookseb Workeris.
+  // Pildid optimeeritakse buildi ajal (AVIF/WebP), mitte Cloudflare Images'is (IMAGES-sidumist pole vaja).
+  adapter: cloudflare({ imageService: 'compile' }),
   integrations: [
     sitemap({
       // Tänuleht ja 404 on noindex ega kuulu saidikaarti.

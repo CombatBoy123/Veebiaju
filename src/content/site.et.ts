@@ -1028,7 +1028,7 @@ export const site: SiteContent = {
         id: 'edastamine',
         title: '5. Kellele andmeid edastame',
         paragraphs: [
-          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Netlify), päringute töövoog, e-posti teenus, ajabroneering (Calendly), Google (GA4) ja Microsoft (Clarity).',
+          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Cloudflare), päringute töövoog, e-posti teenus, ajabroneering (Calendly), Google (GA4) ja Microsoft (Clarity).',
         ],
         todos: ['TODO(asutaja): volitatud töötlejate täpne nimekiri, asukohad ja kaitsemeetmed EMP-väliseks edastuseks'],
       },
