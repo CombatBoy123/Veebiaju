@@ -1,6 +1,6 @@
 ---
 /**
- * Põhipaigutus: <head> (SEO, Open Graph, Consent Mode vaikeväärtus, fondid, favicon),
+ * Põhipaigutus: <head> (Consent Mode ja Google'i silt, SEO, Open Graph, fondid, favicon),
  * „Liigu sisu juurde“, päis, <main>, jalus, küpsisebänner ja analüütika sündmused.
  */
 import '@fontsource/sora/latin-600.css';
@@ -19,6 +19,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 // Eellaaditakse ainult hero pealkirja fondifail (Sora 700, latin — sisaldab ka õ ja ä).
 import heroFont from '@fontsource/sora/files/sora-latin-700-normal.woff2?url';
+import GoogleTag from '../components/GoogleTag.astro';
 import SkipLink from '../components/SkipLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -44,20 +45,8 @@ const consentTexts = JSON.stringify(site.consent);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Google Consent Mode v2: vaikimisi kõik keelatud, enne kui midagi muud laaditakse. -->
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        window.dataLayer.push(arguments);
-      }
-      gtag('consent', 'default', {
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied',
-        analytics_storage: 'denied',
-        wait_for_update: 500,
-      });
-    </script>
+    <!-- Google Consent Mode v2 (vaikimisi keelatud) ja Google'i silt (GTM) kohe — vt components/GoogleTag.astro. -->
+    <GoogleTag />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

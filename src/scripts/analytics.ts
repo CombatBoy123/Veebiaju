@@ -1,7 +1,7 @@
 /**
  * Analüütika sündmused (dataLayer). Kõik sündmused on koondatud siia.
- * GA4 ja Microsoft Clarity laaditakse alles nõusoleku järel (consent.ts); enne seda jäävad sündmused
- * ainult brauseri mällu (window.dataLayer) ega lähe kuhugi.
+ * Google'i silt (GTM) laaditakse kohe (components/GoogleTag.astro): enne nõusolekut lähevad sündmused Google'ile
+ * küpsisevabalt (Consent Mode v2), nõusoleku järel tavaliselt. Microsoft Clarity laaditakse alles nõusoleku järel.
  */
 
 type Params = Record<string, string | number | boolean>;

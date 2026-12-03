@@ -10,6 +10,7 @@ import type { ComponentProps } from 'astro/types';
 import '../styles/b2b-home.css';
 import fontBody from '../assets/fonts/b2b/plus-jakarta-sans-latin-400-normal.woff2?url';
 import fontHero from '../assets/fonts/b2b/plus-jakarta-sans-latin-800-normal.woff2?url';
+import GoogleTag from '../components/GoogleTag.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { site, isTodo, type CheckItem, type FaqItem } from '../content/site.et';
 
@@ -78,20 +79,8 @@ const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Google Consent Mode v2: vaikimisi kõik keelatud, enne kui midagi muud laaditakse. -->
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        window.dataLayer.push(arguments);
-      }
-      gtag('consent', 'default', {
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied',
-        analytics_storage: 'denied',
-        wait_for_update: 500,
-      });
-    </script>
+    <!-- Google Consent Mode v2 (vaikimisi keelatud) ja Google'i silt (GTM) kohe — vt components/GoogleTag.astro. -->
+    <GoogleTag />
     <title>{home.title}</title>
     <meta name="description" content={home.description} />
     <link rel="canonical" href={canonical} />
@@ -1189,7 +1178,7 @@ const services: ServiceLd[] = site.b2b.pricing.packages.flatMap((pkg) => {
 
         auditForm.classList.add('hidden');
         formSuccessBox.classList.remove('hidden');
-        // Analüütika: GA4 saab sündmuse ainult pärast nõusolekut (Consent Mode v2).
+        // Analüütika: enne nõusolekut saadab GA4 sündmuse küpsisevabalt (Consent Mode v2).
         if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { form_id: 'b2b-etalon-audit' });
       });
 
