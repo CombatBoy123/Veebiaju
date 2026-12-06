@@ -1,0 +1,7 @@
+# Cloudflare Workersi staatiliste failide päised (https://developers.cloudflare.com/workers/static-assets/headers/).
+# @astrojs/cloudflare lisab buildi ajal ise reegli /_astro/* (failinimes on sisuräsi): max-age 1 aasta, immutable.
+# HTML-lehed jäävad Cloudflare'i vaikimisi päisele (max-age=0, must-revalidate), et uus versioon jõuaks kohe külastajani.
+
+# public/ failid säilitavad nime ka sisu muutudes, seega nädal, mitte aasta.
+/favicon.svg
+  Cache-Control: public, max-age=604800
