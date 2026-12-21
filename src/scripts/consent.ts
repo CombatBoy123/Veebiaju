@@ -53,7 +53,11 @@ export function initConsent(texts: ConsentTexts): void {
     },
     categories: {
       necessary: { enabled: true, readOnly: true },
-      analytics: {},
+      analytics: {
+        // Nõusoleku tagasivõtmisel kustutatakse oma domeeni analüütikaküpsised (vt /privaatsus, jaotis 4).
+        // Microsofti domeenide küpsiseid (CLID, MUID jt) leht kustutada ei saa.
+        autoClear: { cookies: [{ name: /^_ga/ }, { name: '_clck' }, { name: '_clsk' }] },
+      },
     },
     onConsent: () => {
       if (acceptedCategory('analytics')) enableAnalytics();

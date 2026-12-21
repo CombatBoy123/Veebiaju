@@ -983,16 +983,24 @@ export const site: SiteContent = {
         items: [
           {
             strong: 'Päringuvormi kaudu:',
-            text: 'nimi, töö e-post, ettevõtte veebileht, igakuise reklaamieelarve vahemik ja soovi korral telefoninumber.',
+            text: 'nimi, töö e-post, ettevõtte veebileht, valdkond ning soovi korral igakuise reklaamieelarve vahemik ja vabas vormis sõnum.',
           },
           {
             strong: 'Analüütika kaudu, ainult teie nõusolekul:',
             text: 'seadme ja brauseri üldandmed, liikumine lehel, klikid ja sessioonide salvestused.',
           },
+          {
+            strong: 'Enne nõusolekut, küpsisevabalt:',
+            text: 'Google saab lehe avamise, nõusoleku oleku ja brauseri tehnilised andmed (nt IP-aadress päringu saatmisel), kuid ühtegi küpsist teie seadmesse ei salvestata.',
+          },
+          {
+            strong: 'Serveri logides:',
+            text: 'päringu tehnilised andmed (IP-aadress, aeg, brauser, avatud aadress), mida veebimajutus (Cloudflare) talletab turvalisuse ja vigade leidmise jaoks.',
+          },
           { strong: 'Spämmikaitseks:', text: 'vormi täitmise aeg ja varjatud kontrollväli. CAPTCHA-t me ei kasuta.' },
           {
-            strong: 'Kõne broneerimisel:',
-            text: 'Calendly broneerimisvormi sisestatud andmed (nimi, e-post, valitud aeg) töötleb Calendly. Vorm laaditakse alles teie klõpsul.',
+            strong: 'Video vaatamisel:',
+            text: 'videoülevaade laaditakse Loomist alles siis, kui vajutate esitusnuppu. Seejärel kehtivad Loomi enda tingimused.',
           },
         ],
         afterText: 'Turundusnõusolekut me vormis ei küsi.',
@@ -1010,45 +1018,75 @@ export const site: SiteContent = {
             text: '— teie nõusolek (IKÜM art 6 lg 1 p a). Nõusoleku saate igal ajal tagasi võtta.',
           },
           { strong: 'Spämmi tõrjumine', text: '— õigustatud huvi (IKÜM art 6 lg 1 p f).' },
+          { strong: 'Veebilehe turvalisus ja tõrgete leidmine (serveri logid)', text: '— õigustatud huvi (IKÜM art 6 lg 1 p f).' },
         ],
       },
       {
         id: 'kupsised',
         title: '4. Küpsised ja analüütika',
         paragraphs: [
-          'Vaikimisi on kõik analüütika- ja reklaamiküpsised välja lülitatud (Google Consent Mode v2). Google Tag Manager laaditakse iga lehega, kuid enne teie nõusolekut ei salvesta Google teie seadmesse küpsiseid ja saab ainult küpsisevabu signaale (nt lehe avamine ja teie nõusoleku olek). Google Analytics 4 küpsised ja Microsoft Clarity lülituvad sisse alles siis, kui olete valinud „Nõustun kõigiga“. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
+          'Vaikimisi on kõik analüütika- ja reklaamiküpsised välja lülitatud (Google Consent Mode v2). Google Tag Manager laaditakse iga lehega, kuid enne teie nõusolekut ei salvesta Google teie seadmesse küpsiseid ja saab ainult küpsisevabu signaale (nt lehe avamine ja teie nõusoleku olek). Google Analytics 4 küpsised ja Microsoft Clarity lülituvad sisse alles siis, kui olete valinud „Nõustun kõigiga“ või lubanud seadetes analüütika. Valikut saate igal ajal muuta jaluse lingist „Küpsiste seaded“.',
+          'Kui võtate analüütikanõusoleku tagasi, kustutame veebiaju.ee küpsised _ga, _ga_*, _clck ja _clsk teie brauserist. Microsofti domeenide küpsiseid (CLID, MUID, MR, SM, ANONCHK) me kustutada ei saa: need saate eemaldada brauseri seadetest.',
+          'Google Tag Manager ise küpsiseid ei salvesta. Reklaamiküpsiseid me ei kasuta ja reklaamisignaalid (ad_storage, ad_user_data, ad_personalization) on alati keelatud.',
         ],
         table: {
-          caption: 'Kasutatavad küpsised ja teenused',
-          headers: ['Kategooria', 'Teenus', 'Eesmärk', 'Alus'],
+          caption: 'Kasutatavad küpsised',
+          headers: ['Küpsis', 'Teenus ja domeen', 'Eesmärk', 'Kehtivus', 'Millal salvestatakse'],
           rows: [
-            ['Hädavajalik', 'Nõusolekuhaldur', 'Teie küpsisevaliku meelespidamine', 'Õigustatud huvi'],
-            ['Analüütika', 'Google Tag Manager', 'Mõõtmiskoodide laadimine ja haldus (iga lehega)', 'Küpsised nõusolekul'],
-            ['Analüütika', 'Google Analytics 4', 'Külastuste ja päringute mõõtmine (enne nõusolekut küpsisevabalt)', 'Küpsised nõusolekul'],
-            ['Analüütika', 'Microsoft Clarity', 'Klikikaardid ja sessioonide salvestused', 'Nõusolek'],
-            ['Ajabroneering', 'Calendly', 'Kõne aja broneerimine (laaditakse alles klõpsul)', 'Lepingueelne, teie taotlusel'],
+            ['cc_cookie', 'Nõusolekuhaldur, veebiaju.ee', 'Teie küpsisevaliku meelespidamine', '182 päeva', 'Kui teete valiku (hädavajalik)'],
+            ['_ga', 'Google Analytics 4, veebiaju.ee', 'Brauseri eristamine külastuste mõõtmiseks', '2 aastat', 'Ainult nõusolekul'],
+            ['_ga_<ID>', 'Google Analytics 4, veebiaju.ee', 'Külastuse (sessiooni) oleku hoidmine', '2 aastat', 'Ainult nõusolekul'],
+            ['_clck', 'Microsoft Clarity, veebiaju.ee', 'Clarity kasutaja-ID ja seaded selle lehe jaoks', '1 aasta', 'Ainult nõusolekul'],
+            ['_clsk', 'Microsoft Clarity, veebiaju.ee', 'Mitme lehevaatamise sidumine üheks sessiooni salvestuseks', '1 päev', 'Ainult nõusolekul'],
+            ['CLID', 'Microsoft Clarity, clarity.ms', 'Esimese Clarity-nägemise tuvastamine', '1 aasta', 'Ainult nõusolekul'],
+            ['MUID', 'Microsoft, clarity.ms / bing.com', 'Brauseri tuvastamine Microsofti teenustes', '1 aasta', 'Ainult nõusolekul'],
+            ['MR', 'Microsoft, clarity.ms / bing.com', 'MUID-i värskendamise vajadus', '7 päeva', 'Ainult nõusolekul'],
+            ['SM', 'Microsoft, clarity.ms', 'MUID-i sünkroonimine Microsofti domeenide vahel', 'Sessioon', 'Ainult nõusolekul'],
+            ['ANONCHK', 'Microsoft, clarity.ms', 'Tehniline kontroll (Clarity reklaamiks ei kasuta)', '10 minutit', 'Ainult nõusolekul'],
           ],
         },
         todos: [
-          'TODO(asutaja): küpsiste nimed ja säilitusajad',
-          'TODO(asutaja): küpsisevabade Google’i signaalide (enne nõusolekut) õiguslik alus — kinnitada juristiga',
+          'TODO(asutaja): Microsoft ei avalda Clarity küpsiste kehtivusaegu; tabelis on kolmanda osapoole (CookieScript) andmed — kontrolli brauseris pärast nõusolekut.',
+          'TODO(asutaja): kontrolli Cloudflare\'is, et Bot Fight Mode ja Turnstile on välja lülitatud; muidu lisandub küpsis __cf_bm (30 minutit, hädavajalik).',
+          'TODO(asutaja): küpsisevabade Google’i signaalide (enne nõusolekut) õiguslik alus — kinnitada juristiga.',
         ],
       },
       {
         id: 'edastamine',
         title: '5. Kellele andmeid edastame',
         paragraphs: [
-          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid volitatud töötlejad: veebimajutus (Cloudflare), päringute edastus ja e-post (Google Workspace), ajabroneering (Calendly), Google (Tag Manager, GA4) ja Microsoft (Clarity).',
+          'Me ei müü teie andmeid. Meie nimel töötlevad andmeid järgmised volitatud töötlejad. Mõni neist võib andmeid töödelda väljaspool Euroopa Majanduspiirkonda (eelkõige USA-s); sel juhul tugineme Euroopa Komisjoni lepingutüüptingimustele või ELi–USA andmekaitseraamistikule (Data Privacy Framework).',
         ],
-        todos: ['TODO(asutaja): volitatud töötlejate täpne nimekiri, asukohad ja kaitsemeetmed EMP-väliseks edastuseks'],
+        table: {
+          caption: 'Volitatud töötlejad',
+          headers: ['Töötleja', 'Teenus', 'Andmed', 'Asukoht ja kaitsemeede'],
+          rows: [
+            ['Cloudflare, Inc.', 'Veebimajutus, vormi vastuvõtt, turvalisus', 'Serveri logid, vormi sisu edastamisel', 'USA ja ülemaailmne võrk; DPF, lepingutüüptingimused'],
+            ['Google Ireland Ltd (Google Workspace)', 'Vormi edastus e-kirjaks (Google Apps Script), e-post', 'Vormi andmed, kirjavahetus', 'EL/USA; DPF, lepingutüüptingimused'],
+            ['Google Ireland Ltd (Google Tag Manager, Google Analytics 4)', 'Kasutuse mõõtmine', 'Küpsise-ID-d, kasutusandmed, IP-aadress (GA4 ei salvesta seda)', 'EL/USA; DPF, lepingutüüptingimused'],
+            ['Microsoft Corporation (Clarity)', 'Klikikaardid ja sessioonide salvestused', 'Küpsise-ID-d, liikumine lehel, seadme andmed', 'USA; DPF, lepingutüüptingimused'],
+            ['Loom, Inc. (Atlassian)', 'Videoülevaate esitamine (ainult klõpsul)', 'Vaatamise tehnilised andmed', 'USA; DPF, lepingutüüptingimused'],
+          ],
+        },
+        todos: [
+          'TODO(asutaja): juristiga kinnitada töötlejate juriidilised nimed, andmetöötluslepingud (DPA) ja EMP-välise edastuse alused; Google Workspace\'i ja Clarity puhul aktsepteeri andmetöötlustingimused vastavas halduspaneelis.',
+        ],
       },
       {
         id: 'sailitamine',
         title: '6. Kui kaua andmeid säilitame',
         items: [
-          { strong: 'Päringuvormi andmed:', text: 'TODO(asutaja): säilitusaeg' },
-          { strong: 'Analüütikaandmed:', text: 'TODO(asutaja): GA4 ja Clarity säilitusperiood' },
-          { strong: 'Küpsisevalik:', text: 'TODO(asutaja): kehtivusaeg' },
+          {
+            strong: 'Päringuvormi andmed:',
+            text: 'TODO(asutaja): kinnita säilitusaeg (ettepanek: kuni 12 kuud viimasest suhtlusest, kui lepingut ei sõlmita; lepingu korral lepingu kestus ja raamatupidamise seaduse nõuded).',
+          },
+          { strong: 'Google Analytics 4:', text: 'TODO(asutaja): kinnita GA4 seadetes (Admin → Andmete säilitamine) — 2 või 14 kuud. Koondaruanded säilivad kauem, kuid ei sisalda kasutajatasandi andmeid.' },
+          {
+            strong: 'Microsoft Clarity:',
+            text: 'sessioonide salvestused 30 päeva; klikiandmed, soojuskaardid ning märgistatud salvestused 9 kuud.',
+          },
+          { strong: 'Serveri logid (Cloudflare):', text: 'TODO(asutaja): kinnita Cloudflare\'i Workers Logs säilitusaeg (tavaliselt 3 päeva tasuta, 7 päeva tasulisel paketil).' },
+          { strong: 'Küpsisevalik (cc_cookie):', text: '182 päeva. Seejärel küsime teie valikut uuesti.' },
         ],
       },
       {
